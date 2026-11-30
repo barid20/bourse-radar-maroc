@@ -239,99 +239,59 @@ function number(v){
  let n=Number(s);
  return Number.isFinite(n)?n:0;
 }
-
 function dateValue(v){
  if(v instanceof Date&&!isNaN(v)){
-  return v.toISOString().slice(0,10);
+  return v.getUTCFullYear()+"-"+
+   String(v.getUTCMonth()+1).padStart(2,"0")+"-"+
+   String(v.getUTCDate()).padStart(2,"0");
  }
 
  if(typeof v==="number"&&v>20000&&v<80000){
   return new Date(Date.UTC(1899,11,30)+v*86400000)
-  .toISOString().slice(0,10);
+   .toISOString().slice(0,10);
  }
 
  let s=String(v??"").trim();
 
- let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+ // الشهر / اليوم / السنة
+ let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+
  if(m){
-  return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+  let month=Number(m[1]);
+  let day=Number(m[2]);
+  let year=Number(m[3]);
+
+  let d=new Date(Date.UTC(year,month-1,day));
+
+  if(d.getUTCFullYear()===year&&
+     d.getUTCMonth()===month-1&&
+     d.getUTCDate()===day){
+   return d.toISOString().slice(0,10);
+  }
+
+  return "";
  }
 
- m=s.match(/^(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})/);
+ // السنة / الشهر / اليوم
+ m=s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+
  if(m){
-  return `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
+  let year=Number(m[1]);
+  let month=Number(m[2]);
+  let day=Number(m[3]);
+  let d=new Date(Date.UTC(year,month-1,day));
+
+  if(d.getUTCFullYear()===year&&
+     d.getUTCMonth()===month-1&&
+     d.getUTCDate()===day){
+   return d.toISOString().slice(0,10);
+  }
+
+  return "";
  }
 
  let d=new Date(s);
  return isNaN(d)?"":d.toISOString().slice(0,10);
-}
-
-function normalize(r){
- return {
-  date:dateValue(r.date??r.Session??r.session),
-  ticker:String(r.ticker??r.Ticker??r.symbol??"").trim().toUpperCase(),
-  name:String(r.name??r.Instrument??r.instrument??"").trim(),
-  open:number(r.open??r.Opening),
-  close:number(r.close??r["Last Price"]??r.lastPrice??r.price),
-  high:number(r.high??r.High),
-  low:number(r.low??r.Low),
-  volume:number(r.volume??r["Volume (MAD)"]??r.Volume),
-  shares:number(r.shares??r["Traded Shares"]),
-  trades:number(r.trades??r["Number of Trades"]),
-  cap:number(r.cap??r["Market Capitalization"])
- };
-}
-
-function valid(list){
- return list.map(normalize).filter(r=>r.date&&r.ticker&&r.close>0);
-}
-
-function load(){
- try{
-  const raw=JSON.parse(localStorage.getItem(DB_KEY)||"[]");
-  records=valid(Array.isArray(raw)?raw:[]);
- }catch(e){records=[]}
-
- try{
-  const raw=JSON.parse(localStorage.getItem(WATCH_KEY)||"[]");
-  watchlist=Array.isArray(raw)?raw:[];
- }catch(e){watchlist=[]}
-}
-
-function save(){
- localStorage.setItem(DB_KEY,JSON.stringify(records));
-}
-
-function saveWatch(){
- localStorage.setItem(WATCH_KEY,JSON.stringify(watchlist));
-}
-
-function merge(incoming){
- const map=new Map();
-
- [...records,...valid(incoming)].forEach(r=>{
-  map.set(r.ticker+"|"+r.date,r);
- });
-
- records=[...map.values()].sort((a,b)=>a.date.localeCompare(b.date));
- save();
-}
-
-function tickers(){
- return [...new Set(records.map(r=>r.ticker))].sort();
-}
-
-function history(t){
- return records.filter(r=>r.ticker===t)
- .sort((a,b)=>a.date.localeCompare(b.date));
-}
-
-function latest(){
- const o={};
- records.forEach(r=>{
-  if(!o[r.ticker]||r.date>o[r.ticker].date)o[r.ticker]=r;
- });
- return o;
 }
 
 function previous(t){
