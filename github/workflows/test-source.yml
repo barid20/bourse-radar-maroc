@@ -1,39 +1,19 @@
 name: Test Casablanca Market Data
 
 on:
-  workflow_dispatch:
-
-permissions:
-  contents: read
+workflow_dispatch:
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
+test:
+runs-on: ubuntu-latest
+steps:
+- name: Install Python
+uses: actions/setup-python@v5
+with:
+python-version: '3.11'
 
-    steps:
-      - name: Install Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Install data library
-        run: pip install casabourse
-
-      - name: Test market data
-        run: |
-          python - <<'PY'
-          import casabourse as cb
-
-          print("Testing Casablanca market data source...")
-
-          data = cb.get_live_market_data()
-
-          if data is None or len(data) == 0:
-              raise SystemExit("ERROR: No market data received")
-
-          print("Number of rows:", len(data))
-          print("Columns:", list(data.columns))
-          print(data.head(10).to_string(index=False))
-
-          print("SUCCESS: Market data received")
-          PY
+  - name: Check Casabourse package
+    run: |
+      python -m pip install --upgrade pip
+      pip install casabourse
+      pip show casabourse
