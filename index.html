@@ -1,54 +1,33 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#071b2c">
 <title>BOURSE RADAR MAROC</title>
-
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-
 <style>
-:root{
- --bg:#071522;--panel:#102638;--panel2:#163247;
- --text:#eef6fb;--muted:#9bb1c1;--green:#20c997;
- --red:#ff6b6b;--gold:#ffc857;--line:#28475d
-}
+:root{--bg:#071522;--panel:#102638;--panel2:#163247;--text:#eef6fb;--muted:#9bb1c1;--green:#20c997;--red:#ff6b6b;--gold:#ffc857;--line:#28475d}
 *{box-sizing:border-box}
-body{
- margin:0;background:linear-gradient(150deg,#061421,#0c2638);
- color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif
-}
-header{
- padding:18px 14px;background:#081c2c;
- border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5
-}
+body{margin:0;background:linear-gradient(150deg,#061421,#0c2638);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{padding:20px 16px;background:#081c2c;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .wrap{max-width:1100px;margin:auto;padding:14px}
 h1{font-size:21px;margin:0 0 5px}
 header p,.muted{color:var(--muted);font-size:13px;margin:0}
-.badge{
- display:inline-block;background:#173c4c;color:#70e2c0;
- border-radius:20px;padding:5px 10px;font-size:12px;margin-top:8px
-}
+.badge{display:inline-block;background:#173c4c;color:#70e2c0;border-radius:20px;padding:5px 10px;font-size:12px;margin-top:8px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
 .card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
 .label{color:var(--muted);font-size:12px}
-.value{font-size:20px;font-weight:750;margin-top:5px;direction:ltr;text-align:right}
+.value{font-size:21px;font-weight:750;margin-top:5px;direction:ltr;text-align:right}
 nav{display:flex;gap:7px;overflow:auto;margin:12px 0}
-button,.tab{
- border:0;border-radius:9px;padding:10px 13px;background:var(--panel2);
- color:var(--text);font-weight:650;cursor:pointer;white-space:nowrap
-}
+button,.tab{border:0;border-radius:9px;padding:10px 13px;background:var(--panel2);color:var(--text);font-weight:650;cursor:pointer;white-space:nowrap}
 button.primary{background:#087f68}
 button.danger{background:#753c48}
-button:disabled{opacity:.5;cursor:wait}
+button:disabled{opacity:.5}
 .tab.active{background:#087f68}
 .section{display:none}
 .section.active{display:block}
-input,select,textarea{
- background:#071b2a;color:var(--text);border:1px solid var(--line);
- border-radius:9px;padding:11px;width:100%;margin:6px 0
-}
+input,select,textarea{background:#071b2a;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;width:100%;margin:6px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row>*{flex:1;min-width:140px}
 table{width:100%;border-collapse:collapse;font-size:13px;min-width:650px}
@@ -61,166 +40,162 @@ th{color:#9bb1c1}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .kpis .card{padding:11px}
 canvas{width:100%;height:220px;background:#091d2b;border-radius:10px;margin-top:12px}
-.note{
- background:#352e1b;border:1px solid #68542a;padding:11px;
- border-radius:10px;color:#ffe3a0;font-size:13px;line-height:1.8
-}
+.note{background:#352e1b;border:1px solid #68542a;padding:11px;border-radius:10px;color:#ffe3a0;font-size:13px;line-height:1.7}
 small{color:var(--muted)}
 footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 @media(max-width:700px){
- .grid{grid-template-columns:repeat(2,1fr)}
- .value{font-size:17px}
- .kpis{grid-template-columns:repeat(2,1fr)}
+.grid{grid-template-columns:repeat(2,1fr)}
+.value{font-size:18px}
+.kpis{grid-template-columns:repeat(2,1fr)}
 }
 </style>
 </head>
-
 <body>
 
 <header>
- <div class="wrap">
-  <h1>📡 BOURSE RADAR MAROC</h1>
-  <p>رادار بورصة الدار البيضاء · التحليل الفني ورصد السيولة التاريخية</p>
-  <span class="badge">نسخة محلية · استيراد بيانات Excel وCSV</span>
- </div>
+<div class="wrap">
+<h1>📡 BOURSE RADAR MAROC</h1>
+<p>رادار بورصة الدار البيضاء · تحليل البيانات التاريخية</p>
+<span class="badge">نسخة محلية · بيانات رسمية مستوردة</span>
+
+<div class="row" style="margin-top:10px">
+<a class="tab" style="text-decoration:none"
+href="https://www.casablanca-bourse.com/en/market-data/Cours"
+target="_blank" rel="noopener">
+فتح أسعار البورصة الرسمية
+</a>
+
+<a class="tab" style="text-decoration:none"
+href="https://www.casablanca-bourse.com/market-data/volume"
+target="_blank" rel="noopener">
+فتح أحجام التداول الرسمية
+</a>
+</div>
+</div>
 </header>
 
 <main class="wrap">
 
 <div class="grid">
- <div class="card">
-  <div class="label">عدد الأسهم</div>
-  <div class="value" id="stockCount">0</div>
- </div>
- <div class="card">
-  <div class="label">السجلات التاريخية</div>
-  <div class="value" id="recordCount">0</div>
- </div>
- <div class="card">
-  <div class="label">قيمة تداول آخر جلسة</div>
-  <div class="value" id="marketVolume">—</div>
- </div>
- <div class="card">
-  <div class="label">آخر تاريخ مسجل</div>
-  <div class="value" id="lastDate">—</div>
- </div>
+<div class="card">
+<div class="label">عدد الأسهم</div>
+<div class="value" id="stockCount">0</div>
+</div>
+
+<div class="card">
+<div class="label">السجلات التاريخية</div>
+<div class="value" id="recordCount">0</div>
+</div>
+
+<div class="card">
+<div class="label">قيمة تداول آخر جلسة</div>
+<div class="value" id="marketVolume">—</div>
+</div>
+
+<div class="card">
+<div class="label">آخر تاريخ مسجل</div>
+<div class="value" id="lastDate">—</div>
+</div>
 </div>
 
 <div class="note">
- تنبيه: التطبيق يحلل البيانات التاريخية التي تستوردها من ملفات بورصة الدار البيضاء.
- لا يوجد اتصال مباشر مؤكد بالموقع الرسمي ولا يعرض دفتر الأوامر الحقيقي.
- إشارات ضغط الشراء والسيولة تقديرية وليست توصيات استثمارية.
+الربط الرسمي المتاح هنا: أزرار لفتح صفحات بورصة الدار البيضاء.
+لا توجد واجهة API عامة مجانية موثقة تتيح للتطبيق جلب الأسعار تلقائياً،
+كما أن الجلب المباشر من المتصفح قد يُمنع بسبب CORS.
+افتح صفحة الأسعار الرسمية، نزّل Excel/CSV ثم استورده هنا.
+بيانات الأسعار المنشورة على موقع البورصة متأخرة 15 دقيقة على الأقل.
+مؤشرات السيولة والضغط تقديرية وليست دفتر أوامر حقيقياً أو توصية استثمارية.
 </div>
 
 <nav>
- <button class="tab active" data-tab="market">السوق</button>
- <button class="tab" data-tab="opportunities">أفضل الفرص</button>
- <button class="tab" data-tab="analysis">التحليل الفني</button>
- <button class="tab" data-tab="radar">رادار السيولة</button>
- <button class="tab" data-tab="import">استيراد البيانات</button>
- <button class="tab" data-tab="watch">قائمتي</button>
+<button class="tab active" data-tab="market">السوق</button>
+<button class="tab" data-tab="import">استيراد CSV / Excel</button>
+<button class="tab" data-tab="analysis">التحليل</button>
+<button class="tab" data-tab="radar">رادار السيولة</button>
+<button class="tab" data-tab="watch">قائمتي</button>
 </nav>
 
 <section id="market" class="section active panel">
- <h3>أسعار الأسهم</h3>
- <div class="row">
-  <input id="searchStock" placeholder="ابحث برمز السهم أو اسم الشركة">
-  <select id="sortMarket">
-   <option value="date">الأحدث تاريخاً</option>
-   <option value="volume">الأعلى قيمة تداول</option>
-   <option value="change">أعلى تغير يومي</option>
-   <option value="ticker">رمز السهم</option>
-  </select>
- </div>
- <div class="tablebox">
-  <table>
-   <thead>
-    <tr>
-     <th>السهم</th><th>آخر سعر</th><th>التغير</th>
-     <th>قيمة التداول MAD</th><th>التاريخ</th>
-    </tr>
-   </thead>
-   <tbody id="marketRows"></tbody>
-  </table>
- </div>
-</section>
+<div class="row">
+<input id="searchStock" placeholder="ابحث برمز السهم أو اسم الشركة">
+<select id="sortMarket">
+<option value="date">الأحدث تاريخاً</option>
+<option value="volume">الأعلى قيمة تداول</option>
+<option value="change">أعلى تغير يومي</option>
+<option value="ticker">رمز السهم</option>
+</select>
+</div>
 
-<section id="opportunities" class="section panel">
- <h3>أفضل الفرص حسب المؤشرات</h3>
- <p class="muted">ترتيب استرشادي يعتمد على التغير وحجم التداول وموقع السعر.</p>
- <div class="tablebox">
-  <table>
-   <thead>
-    <tr><th>السهم</th><th>السعر</th><th>التغير</th><th>حجم التداول</th><th>التقييم</th></tr>
-   </thead>
-   <tbody id="opportunityRows"></tbody>
-  </table>
- </div>
-</section>
-
-<section id="analysis" class="section panel">
- <h3>التحليل الفني</h3>
- <select id="analysisTicker"></select>
- <div class="kpis" id="analysisKpis"></div>
- <canvas id="priceChart" width="900" height="260"></canvas>
- <div id="analysisText" class="note" style="margin-top:10px">
-  اختر سهماً لعرض التحليل.
- </div>
-</section>
-
-<section id="radar" class="section panel">
- <h3>رادار السيولة</h3>
- <p class="muted">مقارنة قيمة تداول آخر جلسة بمتوسط آخر 20 جلسة سابقة.</p>
- <div class="tablebox">
-  <table>
-   <thead>
-    <tr>
-     <th>السهم</th><th>آخر قيمة تداول</th>
-     <th>متوسط 20 جلسة</th><th>النسبة</th><th>الإشارة</th>
-    </tr>
-   </thead>
-   <tbody id="radarRows"></tbody>
-  </table>
- </div>
+<div class="tablebox">
+<table>
+<thead>
+<tr>
+<th>السهم</th>
+<th>آخر سعر</th>
+<th>التغير</th>
+<th>قيمة التداول MAD</th>
+<th>التاريخ</th>
+</tr>
+</thead>
+<tbody id="marketRows"></tbody>
+</table>
+</div>
 </section>
 
 <section id="import" class="section panel">
- <h3>استيراد ملفات بورصة الدار البيضاء</h3>
- <p class="muted">
-  اختر ملفاً أو عدة ملفات. يدعم Excel وCSV، ويمكن استيراد ملف مستقل لكل سهم.
- </p>
+<h3>استيراد ملفات بورصة الدار البيضاء</h3>
+<p class="muted">يمكن اختيار عدة ملفات CSV أو Excel، ملف مستقل لكل سهم. يدعم العناوين الفرنسية والإنجليزية.</p>
 
- <input type="file" id="excelFiles" accept=".xlsx,.xls,.csv" multiple>
+<input type="file" id="excelFiles" accept=".xlsx,.xls,.csv" multiple>
 
- <div class="row">
-  <button class="primary" id="importBtn">استيراد الملفات المحددة</button>
-  <button id="backupBtn">حفظ نسخة احتياطية JSON</button>
- </div>
+<div class="row">
+<button class="primary" id="importBtn">استيراد الملفات المحددة</button>
+<button id="backupBtn">نسخة احتياطية JSON</button>
+<input type="file" id="restoreFile" accept=".json">
+</div>
 
- <div style="margin-top:10px">
-  <label>استعادة نسخة احتياطية:</label>
-  <input type="file" id="restoreFile" accept=".json">
- </div>
+<p id="importStatus" class="muted">لم يتم اختيار ملفات بعد.</p>
 
- <p id="importStatus" class="note" style="margin-top:12px">
-  لم يتم اختيار ملفات بعد.
- </p>
+<small>الأعمدة المعتمدة: Séance / Ticker / Instrument / Dernier Cours / Volume (MAD).</small>
+</section>
 
- <small>
- الأعمدة المدعومة: Session / Ticker / Instrument / Opening /
- Last Price / High / Low / Volume (MAD) / Traded Shares /
- Number of Trades / Market Capitalization.
- </small>
+<section id="analysis" class="section panel">
+<h3>التحليل الفني</h3>
+<select id="analysisTicker"></select>
+<div class="kpis" id="analysisKpis"></div>
+<canvas id="priceChart" width="900" height="260"></canvas>
+<div id="analysisText" class="note" style="margin-top:10px">اختر سهماً لعرض التحليل.</div>
+</section>
+
+<section id="radar" class="section panel">
+<h3>رادار السيولة والضغط التقديري</h3>
+<p class="muted">يرصد تضاعف قيمة التداول، وموقع الإغلاق داخل نطاق الجلسة، ويقارن ذلك بمتوسط آخر 20 جلسة.</p>
+
+<div class="tablebox">
+<table>
+<thead>
+<tr>
+<th>السهم</th>
+<th>قيمة آخر جلسة</th>
+<th>متوسط 20 جلسة</th>
+<th>مضاعف السيولة</th>
+<th>موقع الإغلاق</th>
+<th>القراءة التقديرية</th>
+</tr>
+</thead>
+<tbody id="radarRows"></tbody>
+</table>
+</div>
 </section>
 
 <section id="watch" class="section panel">
- <h3>قائمتي للمراقبة</h3>
- <div class="row">
-  <input id="watchTicker" placeholder="رمز السهم مثل ADI">
-  <input id="watchNote" placeholder="ملاحظة">
-  <button class="primary" id="addWatch">إضافة</button>
- </div>
- <div id="watchRows"></div>
+<h3>قائمتي للمراقبة</h3>
+<div class="row">
+<input id="watchTicker" placeholder="رمز السهم مثل ADI">
+<input id="watchNote" placeholder="ملاحظة">
+<button class="primary" id="addWatch">إضافة</button>
+</div>
+<div id="watchRows"></div>
 </section>
 
 </main>
@@ -230,759 +205,744 @@ footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
 <script>
 "use strict";
 
-/* إعدادات التخزين */
-const DB_KEY = "brm_market_data_v2";
-const WATCH_KEY = "myStocks";
+const DB_KEY="brm_market_data_v2";
+const WATCH_KEY="myStocks";
+const HIGH_KEY="adiHighAlert", LOW_KEY="adiLowAlert";
 
-let records = [];
+let records=[];
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
-/* تنظيف النصوص */
+const num=v=>{
+if(typeof v==="number")return Number.isFinite(v)?v:0;
+let s=String(v??"").trim().replace(/[\s\u00a0]/g,"").replace(/[٫]/g,".");
+if(!s)return 0;
+if(s.includes(",")&&s.includes(".")){
+s=s.lastIndexOf(",")>s.lastIndexOf(".")?s.replace(/\./g,"").replace(",","."):s.replace(/,/g,"");
+}else if(s.includes(",")){
+const a=s.split(",");
+s=a.length===2&&a[1].length<=2?a[0]+"."+a[1]:a.join("");
+}
+return Number(s.replace(/[^0-9.+-]/g,""))||0
+};
+
 function norm(s){
- return String(s ?? "")
-  .normalize("NFD")
-  .replace(/[\u0300-\u036f]/g,"")
-  .toLowerCase()
-  .replace(/[^a-z0-9]/g,"");
+return String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")
 }
 
-/* تحويل الأرقام مع مراعاة الفواصل */
-function num(v){
- if(typeof v === "number") return Number.isFinite(v) ? v : 0;
+function parseDate(v){
 
- let s = String(v ?? "").trim();
- if(!s) return 0;
+if(v instanceof Date&&!isNaN(v))
+return `${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,"0")}-${String(v.getDate()).padStart(2,"0")}`;
 
- s = s.replace(/\s/g,"").replace(/[^\d,.\-]/g,"");
-
- const comma = s.lastIndexOf(",");
- const dot = s.lastIndexOf(".");
-
- if(comma !== -1 && dot !== -1){
-  if(comma > dot){
-   s = s.replace(/\./g,"").replace(",",".");
-  }else{
-   s = s.replace(/,/g,"");
-  }
- }else if(comma !== -1){
-  const after = s.length - comma - 1;
-  if(after === 3){
-   s = s.replace(/,/g,"");
-  }else{
-   s = s.replace(",",".");
-  }
- }
-
- const n = Number(s);
- return Number.isFinite(n) ? n : 0;
+if(typeof v==="number"&&v>20000&&v<80000&&typeof XLSX!=="undefined"){
+const d=XLSX.SSF.parse_date_code(v);
+if(d)return `${d.y}-${String(d.m).padStart(2,"0")}-${String(d.d).padStart(2,"0")}`
 }
 
-/* قراءة التاريخ:
-   الصيغة الأمريكية MM/DD/YYYY هي المعتمدة هنا.
-   كما يدعم YYYY-MM-DD وتواريخ Excel.
-*/
-function dateValue(v){
- if(v instanceof Date && !isNaN(v)){
-  return [
-   v.getFullYear(),
-   String(v.getMonth()+1).padStart(2,"0"),
-   String(v.getDate()).padStart(2,"0")
-  ].join("-");
- }
+let s=String(v??"").trim().replace(/^['"]|['"]$/g,"");
+let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
 
- if(typeof v === "number" && v > 20000 && v < 80000){
-  if(typeof XLSX !== "undefined"){
-   const d = XLSX.SSF.parse_date_code(v);
-   if(d){
-    return `${d.y}-${String(d.m).padStart(2,"0")}-${String(d.d).padStart(2,"0")}`;
-   }
-  }
- }
+// ملفات البورصة بصيغة الشهر/اليوم/السنة MM/DD/YYYY
+if(m){
+const a=+m[1],b=+m[2],y=+m[3];
+let month,day;
 
- let s = String(v ?? "").trim();
- if(!s) return "";
-
- let m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
- if(m){
-  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
-  if(validDate(y,mo,d)){
-   return `${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
-  }
- }
-
- m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
- if(m){
-  const mo = Number(m[1]);
-  const d = Number(m[2]);
-  const y = Number(m[3]);
-
-  if(validDate(y,mo,d)){
-   return `${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
-  }
- }
-
- return "";
+if(a>12&&b<=12){
+day=a;month=b
+}else{
+month=a;day=b
 }
 
-function validDate(y,m,d){
- const dt = new Date(Date.UTC(y,m-1,d));
- return dt.getUTCFullYear()===y &&
-        dt.getUTCMonth()===m-1 &&
-        dt.getUTCDate()===d;
+if(month<1||month>12||day<1||day>31)return "";
+
+const d=new Date(Date.UTC(y,month-1,day));
+if(d.getUTCMonth()!==month-1||d.getUTCDate()!==day)return "";
+
+return `${y}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`
 }
 
-/* تحويل سجل إلى الصيغة الداخلية */
-function normalizeStored(x){
- const ticker = String(
-  x.ticker ?? x.Ticker ?? x.Symbol ?? x.Code ?? ""
- ).trim().toUpperCase();
+m=s.match(/^(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})/);
 
- const date = dateValue(
-  x.date ?? x.Session ?? x.session ?? x.Seance ?? x.Date
- );
-
- const close = num(
-  x.close ?? x.lastPrice ?? x["Last Price"] ??
-  x["Dernier Cours"] ?? x.Close
- );
-
- if(!ticker || !date || close <= 0) return null;
-
- return {
-  ticker,
-  name:String(x.name ?? x.Instrument ?? x.instrument ?? ticker).trim(),
-  date,
-  open:num(x.open ?? x.Opening ?? x.Ouverture),
-  close,
-  high:num(x.high ?? x.High ?? x["Plus Haut"]),
-  low:num(x.low ?? x.Low ?? x["Plus Bas"]),
-  volume:num(x.volume ?? x["Volume (MAD)"] ?? x.Volume),
-  shares:num(x.shares ?? x["Traded Shares"] ?? x["Titres Échangés"]),
-  trades:num(x.trades ?? x["Number of Trades"] ?? x["Nb Transactions"]),
-  cap:num(x.cap ?? x["Market Capitalization"] ?? x.Capitalisation)
- };
+if(m){
+const y=+m[1],mo=+m[2],d=+m[3];
+if(mo<1||mo>12||d<1||d>31)return "";
+return `${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`
 }
 
-/* حفظ البيانات */
-function saveRecords(){
- localStorage.setItem(DB_KEY,JSON.stringify(records));
+return "";
 }
 
-/* تحميل البيانات القديمة دون حذفها */
 function loadRecords(){
- try{
-  const raw = localStorage.getItem(DB_KEY);
-  if(raw){
-   const data = JSON.parse(raw);
-   if(Array.isArray(data)){
-    records = data.map(normalizeStored).filter(Boolean);
-   }
-  }
- }catch(e){
-  console.error("خطأ قراءة البيانات:",e);
- }
+
+let raw=localStorage.getItem(DB_KEY);
+
+if(raw){
+try{records=JSON.parse(raw)||[]}catch{records=[]}
 }
 
-/* الأسهم وآخر جلسة */
+// محاولة استرجاع آمنة دون حذف أي مفتاح قديم
+if(!records.length){
+for(let i=0;i<localStorage.length;i++){
+const k=localStorage.key(i);
+if(!k||k===WATCH_KEY)continue;
+
+try{
+const v=JSON.parse(localStorage.getItem(k));
+
+if(Array.isArray(v)&&v.length&&v.some(x=>x&&(x.ticker||x.Ticker)&&(x.date||x.Session||x.session))){
+const recovered=v.map(x=>normalizeStored(x)).filter(Boolean);
+
+if(recovered.length>0){
+records=recovered;
+saveRecords();
+break;
+}
+}
+}catch{}
+}
+}
+}
+
+function normalizeStored(x){
+
+const ticker=String(x.ticker??x.Ticker??"").trim().toUpperCase();
+const date=parseDate(x.date??x.Session??x.session??x.seance);
+const close=num(x.close??x.lastPrice??x["Last Price"]??x["Dernier Cours"]);
+
+if(!ticker||!date||!close)return null;
+
+return {
+ticker,
+name:String(x.name??x.Instrument??x.instrument??ticker),
+date,
+open:num(x.open??x.Opening??x.Ouverture),
+close,
+high:num(x.high??x.High??x["Plus Haut"]),
+low:num(x.low??x.Low??x["Plus Bas"]),
+volume:num(x.volume??x["Volume (MAD)"]),
+shares:num(x.shares??x["Traded Shares"]??x["Titres Échangés"]),
+trades:num(x.trades??x["Number of Trades"]??x["Nb Transactions"]),
+cap:num(x.cap??x["Market Capitalization"]??x.Capitalisation)
+};
+}
+
+function saveRecords(){
+localStorage.setItem(DB_KEY,JSON.stringify(records))
+}
+
 function latestByTicker(){
- const map = {};
- records.forEach(r=>{
-  if(!map[r.ticker] || r.date > map[r.ticker].date){
-   map[r.ticker] = r;
-  }
- });
- return Object.values(map);
+const map={};
+for(const r of records){
+if(!map[r.ticker]||r.date>map[r.ticker].date)map[r.ticker]=r
+}
+return Object.values(map);
 }
 
-function history(ticker){
- return records
-  .filter(r=>r.ticker===ticker)
-  .sort((a,b)=>a.date.localeCompare(b.date));
+function history(t){
+return records.filter(r=>r.ticker===t).sort((a,b)=>a.date.localeCompare(b.date))
 }
 
-/* تنسيق */
 function fmt(n,d=2){
- return Number(n||0).toLocaleString("fr-FR",{
-  minimumFractionDigits:d,
-  maximumFractionDigits:d
- });
+return Number(n||0).toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d})
 }
 
 function dateFmt(s){
- return s ? s.split("-").reverse().join("/") : "—";
+return s?s.split("-").reverse().join("/"):"—"
 }
 
 function pct(a,b){
- return b ? ((a-b)/b)*100 : 0;
+return b?((a-b)/b)*100:0
 }
 
 function sma(a,n){
- const x = a.slice(-n);
- return x.length ? x.reduce((s,v)=>s+v,0)/x.length : 0;
+let x=a.slice(-n);
+return x.length?x.reduce((s,v)=>s+v,0)/x.length:0
 }
 
 function rsi(a,n=14){
- if(a.length<n+1) return null;
+if(a.length<n+1)return null;
+let gain=0,loss=0;
 
- let gain=0,loss=0;
- for(let i=a.length-n;i<a.length;i++){
-  const d=a[i]-a[i-1];
-  if(d>0) gain+=d;
-  else loss-=d;
- }
+for(let i=a.length-n;i<a.length;i++){
+let d=a[i]-a[i-1];
+if(d>0)gain+=d;
+else loss-=d;
+}
 
- if(loss===0) return 100;
- return 100-(100/(1+(gain/n)/(loss/n)));
+if(loss===0)return 100;
+return 100-100/(1+(gain/n)/(loss/n))
+}
+
+function refresh(){
+
+const latest=latestByTicker().sort((a,b)=>b.ticker.localeCompare(a.ticker));
+const dates=records.map(r=>r.date).sort();
+const newest=dates.at(-1)||"";
+
+$("stockCount").textContent=latest.length;
+$("recordCount").textContent=records.length;
+$("lastDate").textContent=dateFmt(newest);
+
+$("marketVolume").textContent=fmt(
+latest.filter(r=>r.date===newest).reduce((s,r)=>s+r.volume,0),0
+);
+
+const q=$("searchStock").value.trim().toUpperCase();
+
+let list=latest.filter(r=>(r.ticker+" "+r.name).toUpperCase().includes(q));
+
+const mode=$("sortMarket").value;
+
+list.sort((a,b)=>
+mode==="volume"?b.volume-a.volume:
+mode==="ticker"?a.ticker.localeCompare(b.ticker):
+mode==="change"?dailyChange(b)-dailyChange(a):
+b.date.localeCompare(a.date)
+);
+
+$("marketRows").innerHTML=list.map(r=>{
+let h=history(r.ticker);
+let p=h.length>1?pct(r.close,h.at(-2).close):0;
+
+return `<tr>
+<td><b>${r.ticker}</b><br><small>${esc(r.name)}</small></td>
+<td>${fmt(r.close)}</td>
+<td class="${p>=0?'positive':'negative'}">${p>=0?'+':''}${fmt(p)}%</td>
+<td>${fmt(r.volume,0)}</td>
+<td>${dateFmt(r.date)}</td>
+</tr>`
+}).join("")||'<tr><td colspan="5">لا توجد بيانات. استورد ملف Excel أولاً.</td></tr>';
+
+const sel=$("analysisTicker"),old=sel.value;
+
+sel.innerHTML=latest.map(r=>
+`<option value="${r.ticker}">${r.ticker} — ${esc(r.name)}</option>`
+).join("");
+
+if(latest.some(r=>r.ticker===old))sel.value=old;
+
+renderAnalysis();
+renderRadar();
+renderWatch();
+}
+
+function dailyChange(r){
+let h=history(r.ticker);
+return h.length>1?pct(h.at(-1).close,h.at(-2).close):0
 }
 
 function esc(s){
- return String(s??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",
-  '"':"&quot;","'":"&#39;"
- }[c]));
+return String(s??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]))
 }
 
-/* التغير اليومي */
-function dailyChange(r){
- const h=history(r.ticker);
- return h.length>1 ? pct(h[h.length-1].close,h[h.length-2].close) : 0;
-}
-
-/* تحديث الواجهة */
-function refresh(){
- const latest = latestByTicker();
- const dates = records.map(r=>r.date).sort();
- const newest = dates[dates.length-1] || "";
-
- $("stockCount").textContent = latest.length;
- $("recordCount").textContent = records.length;
- $("lastDate").textContent = dateFmt(newest);
-
- const lastVolume = latest
-  .filter(r=>r.date===newest)
-  .reduce((s,r)=>s+r.volume,0);
-
- $("marketVolume").textContent = fmt(lastVolume,0);
-
- const q = $("searchStock").value.trim().toUpperCase();
-
- let list = latest.filter(r=>
-  (r.ticker+" "+r.name).toUpperCase().includes(q)
- );
-
- const mode = $("sortMarket").value;
-
- list.sort((a,b)=>{
-  if(mode==="volume") return b.volume-a.volume;
-  if(mode==="ticker") return a.ticker.localeCompare(b.ticker);
-  if(mode==="change") return dailyChange(b)-dailyChange(a);
-  return b.date.localeCompare(a.date);
- });
-
- $("marketRows").innerHTML = list.map(r=>{
-  const change=dailyChange(r);
-  return `<tr>
-   <td><b>${esc(r.ticker)}</b><br><small>${esc(r.name)}</small></td>
-   <td>${fmt(r.close)}</td>
-   <td class="${change>=0?'positive':'negative'}">${change>=0?'+':''}${fmt(change)}%</td>
-   <td>${fmt(r.volume,0)}</td>
-   <td>${dateFmt(r.date)}</td>
-  </tr>`;
- }).join("") || `<tr><td colspan="5">لا توجد بيانات. استورد ملفاتك أولاً.</td></tr>`;
-
- const sel=$("analysisTicker");
- const old=sel.value;
-
- sel.innerHTML=latest
-  .sort((a,b)=>a.ticker.localeCompare(b.ticker))
-  .map(r=>`<option value="${esc(r.ticker)}">${esc(r.ticker)} — ${esc(r.name)}</option>`)
-  .join("");
-
- if(latest.some(r=>r.ticker===old)) sel.value=old;
-
- renderAnalysis();
- renderRadar();
- renderWatch();
- renderOpportunities();
-}
-
-/* التحليل الفني */
 function renderAnalysis(){
- const ticker=$("analysisTicker").value;
- const h=history(ticker);
- const a=h.map(x=>x.close);
 
- if(!h.length){
-  $("analysisKpis").innerHTML="";
-  $("analysisText").textContent="لا توجد بيانات لهذا السهم.";
-  drawChart([]);
-  return;
- }
+const t=$("analysisTicker").value;
+const h=history(t);
+const a=h.map(x=>x.close);
 
- const last=h[h.length-1];
- const prev=h[h.length-2];
- const change=prev ? pct(last.close,prev.close) : 0;
- const rs=rsi(a);
- const s5=sma(a,5);
- const s20=sma(a,20);
- const avgVol=sma(h.map(x=>x.volume),20);
-
- const recent=h.slice(-20);
- const support=Math.min(...recent.map(x=>x.low||x.close));
- const resistance=Math.max(...recent.map(x=>x.high||x.close));
-
- const cells=[
-  ["آخر سعر",fmt(last.close)+" MAD"],
-  ["التغير اليومي",(change>=0?"+":"")+fmt(change)+"%"],
-  ["RSI 14",rs===null?"غير كافٍ":fmt(rs)],
-  ["SMA 5",fmt(s5)],
-  ["SMA 20",fmt(s20)],
-  ["متوسط التداول",fmt(avgVol,0)+" MAD"]
- ];
-
- $("analysisKpis").innerHTML=cells.map(c=>`
-  <div class="card">
-   <div class="label">${c[0]}</div>
-   <div class="value">${c[1]}</div>
-  </div>
- `).join("");
-
- let trend=last.close>s20
-  ? "السعر فوق متوسط 20 جلسة."
-  : "السعر تحت متوسط 20 جلسة.";
-
- let rsiText="RSI في المنطقة الوسطى.";
- if(rs===null) rsiText="البيانات غير كافية لحساب RSI.";
- else if(rs>70) rsiText="RSI مرتفع وقد يشير إلى تشبع شرائي.";
- else if(rs<30) rsiText="RSI منخفض وقد يشير إلى تشبع بيعي.";
-
- $("analysisText").innerHTML=`
-  آخر جلسة: <b>${dateFmt(last.date)}</b><br>
-  دعم تقريبي: <b>${fmt(support)}</b> ·
-  مقاومة تقريبية: <b>${fmt(resistance)}</b><br>
-  ${trend}<br>${rsiText}<br>
-  <small>الدعم والمقاومة تقديران مبنيان على آخر 20 جلسة.</small>
- `;
-
- drawChart(a);
+if(!h.length){
+$("analysisKpis").innerHTML="";
+return
 }
 
-/* الرسم البياني */
+const last=h.at(-1);
+const prev=h.at(-2);
+const change=prev?pct(last.close,prev.close):0;
+const rs=rsi(a);
+const s5=sma(a,5);
+const s20=sma(a,20);
+const avgVol=sma(h.map(x=>x.volume),20);
+
+const sup=Math.min(...h.slice(-20).map(x=>x.low||x.close));
+const res=Math.max(...h.slice(-20).map(x=>x.high||x.close));
+
+const cells=[
+["آخر سعر",fmt(last.close)+" MAD"],
+["التغير اليومي",(change>=0?"+":"")+fmt(change)+"%"],
+["RSI 14",rs===null?"بيانات غير كافية":fmt(rs)],
+["SMA 5",fmt(s5)],
+["SMA 20",fmt(s20)],
+["متوسط التداول",fmt(avgVol,0)+" MAD"]
+];
+
+$("analysisKpis").innerHTML=cells.map(c=>
+`<div class="card"><div class="label">${c[0]}</div><div class="value">${c[1]}</div></div>`
+).join("");
+
+const trend=last.close>s20?"السعر فوق متوسط 20 جلسة":"السعر تحت متوسط 20 جلسة";
+
+const nearSupport=last.close>0&&Math.abs(last.close-sup)/last.close<=0.02;
+const nearResistance=last.close>0&&Math.abs(res-last.close)/last.close<=0.02;
+
+const alert=nearResistance?
+" ⚠️ السعر قريب من المقاومة التقديرية.":
+nearSupport?
+" ⚠️ السعر قريب من الدعم التقديري.":"";
+
+$("analysisText").innerHTML=
+`آخر جلسة: <b>${dateFmt(last.date)}</b> · دعم تقريبي: <b>${fmt(sup)}</b> · مقاومة تقريبية: <b>${fmt(res)}</b><br>
+${trend}.
+${rs===null?"نحتاج جلسات أكثر لحساب RSI.":rs>70?"RSI مرتفع وقد يشير إلى تشبع شرائي.":rs<30?"RSI منخفض وقد يشير إلى تشبع بيعي.":"RSI في المنطقة الوسطى."}
+${alert}
+<br><small>الدعم والمقاومة هنا أدنى وأعلى نطاق آخر 20 جلسة، وليسا ضماناً للسعر. القرب محسوب ضمن 2% من المستوى.</small>`;
+
+drawChart(a);
+}
+
 function drawChart(a){
- const c=$("priceChart");
- const ctx=c.getContext("2d");
- const w=c.width,h=c.height;
 
- ctx.clearRect(0,0,w,h);
- if(!a.length) return;
+const c=$("priceChart");
+const ctx=c.getContext("2d");
+const w=c.width,h=c.height;
 
- let min=Math.min(...a);
- let max=Math.max(...a);
- if(max===min) max=min+1;
+ctx.clearRect(0,0,w,h);
 
- ctx.strokeStyle="#20c997";
- ctx.lineWidth=3;
- ctx.beginPath();
+if(!a.length)return;
 
- a.forEach((v,i)=>{
-  const x=20+i*(w-40)/Math.max(1,a.length-1);
-  const y=h-20-(v-min)/(max-min)*(h-40);
-  if(i===0) ctx.moveTo(x,y);
-  else ctx.lineTo(x,y);
- });
+let min=Math.min(...a);
+let max=Math.max(...a);
 
- ctx.stroke();
- ctx.fillStyle="#9bb1c1";
- ctx.font="14px Arial";
- ctx.fillText(fmt(max),8,16);
- ctx.fillText(fmt(min),8,h-5);
+if(max===min)max=min+1;
+
+ctx.strokeStyle="#20c997";
+ctx.lineWidth=3;
+ctx.beginPath();
+
+a.forEach((v,i)=>{
+let x=20+i*(w-40)/Math.max(1,a.length-1);
+let y=h-20-(v-min)/(max-min)*(h-40);
+i?ctx.lineTo(x,y):ctx.moveTo(x,y)
+});
+
+ctx.stroke();
+ctx.fillStyle="#9bb1c1";
+ctx.font="14px Arial";
+ctx.fillText(fmt(max),8,16);
+ctx.fillText(fmt(min),8,h-5);
 }
 
-/* رادار السيولة */
 function renderRadar(){
- const latest=latestByTicker();
 
- $("radarRows").innerHTML=latest.map(r=>{
-  const h=history(r.ticker);
-  const previous=h.slice(-21,-1);
-  const avg=previous.length
-   ? previous.reduce((s,x)=>s+x.volume,0)/previous.length
-   : 0;
+const latest=latestByTicker();
 
-  const ratio=avg ? r.volume/avg : 0;
+$("radarRows").innerHTML=latest.map(r=>{
 
-  let signal="غير متاح";
-  if(ratio>=2) signal="سيولة مرتفعة جداً";
-  else if(ratio>=1.3) signal="نشاط ملحوظ";
-  else if(ratio>0) signal="نشاط عادي";
+const h=history(r.ticker);
+const prev=h.slice(-21,-1);
 
-  return `<tr>
-   <td><b>${esc(r.ticker)}</b></td>
-   <td>${fmt(r.volume,0)}</td>
-   <td>${avg?fmt(avg,0):"—"}</td>
-   <td>${avg?fmt(ratio,2)+"×":"—"}</td>
-   <td class="${ratio>=1.3?'positive':''}">${signal}</td>
-  </tr>`;
- }).join("") || `<tr><td colspan="5">لا توجد بيانات.</td></tr>`;
+const avg=prev.length?
+prev.reduce((s,x)=>s+x.volume,0)/prev.length:0;
+
+const ratio=avg?r.volume/avg:0;
+
+const range=(r.high||r.close)-(r.low||r.close);
+
+const closePos=range>0?
+((r.close-(r.low||r.close))/range):0.5;
+
+let pressure="متوازن / غير واضح";
+let cls="warning";
+
+if(closePos>=0.70){
+pressure="ميل شرائي تقديري";
+cls="positive";
+}else if(closePos<=0.30){
+pressure="ميل بيعي تقديري";
+cls="negative";
 }
 
-/* ترتيب الفرص */
-function renderOpportunities(){
- const latest=latestByTicker();
+let signal=
+ratio>=2?"نشاط استثنائي":
+ratio>=1.5?"سيولة مرتفعة":
+ratio>=1.2?"نشاط ملحوظ":
+ratio>0?"عادي":"غير متاح";
 
- const ranked=latest.map(r=>{
-  const h=history(r.ticker);
-  const change=dailyChange(r);
-  const previous=h.slice(-21,-1);
-  const avg=previous.length
-   ? previous.reduce((s,x)=>s+x.volume,0)/previous.length
-   : 0;
+if(ratio>=1.5&&closePos>=0.70)
+pressure="تجميع محتمل (تقديري)";
 
-  const ratio=avg ? r.volume/avg : 0;
-  let score=50;
+if(ratio>=1.5&&closePos<=0.30)
+pressure="تصريف محتمل (تقديري)";
 
-  score += Math.max(-15,Math.min(15,change*3));
-  if(ratio>=2) score+=20;
-  else if(ratio>=1.3) score+=10;
+const badge=ratio>=1.5?
+`<b class="positive">${signal}</b>`:signal;
 
-  score=Math.max(0,Math.min(100,Math.round(score)));
+return `<tr>
+<td><b>${r.ticker}</b><br><small>${esc(r.name)}</small></td>
+<td>${fmt(r.volume,0)}</td>
+<td>${avg?fmt(avg,0):"—"}</td>
+<td>${avg?fmt(ratio,2)+"×":"—"}</td>
+<td>${fmt(closePos*100,0)}%</td>
+<td class="${cls}">${badge}<br><small>${pressure}</small></td>
+</tr>`;
 
-  return {...r,change,score};
- }).sort((a,b)=>b.score-a.score);
-
- $("opportunityRows").innerHTML=ranked.map(r=>`
-  <tr>
-   <td><b>${esc(r.ticker)}</b></td>
-   <td>${fmt(r.close)}</td>
-   <td class="${r.change>=0?'positive':'negative'}">${r.change>=0?'+':''}${fmt(r.change)}%</td>
-   <td>${fmt(r.volume,0)}</td>
-   <td>${r.score}/100</td>
-  </tr>
- `).join("") || `<tr><td colspan="5">لا توجد بيانات.</td></tr>`;
+}).join("")||'<tr><td colspan="6">لا توجد بيانات.</td></tr>';
 }
 
-/* قائمة المراقبة */
 function getWatch(){
- try{
-  const x=JSON.parse(localStorage.getItem(WATCH_KEY)||"[]");
-  return Array.isArray(x)?x:[];
- }catch{return []}
+try{return JSON.parse(localStorage.getItem(WATCH_KEY)||"[]")}
+catch{return []}
 }
 
 function renderWatch(){
- const w=getWatch();
 
- $("watchRows").innerHTML=w.map((x,i)=>`
-  <div class="card" style="margin-top:8px">
-   <b>${esc(x.ticker)}</b> — ${esc(x.note||"")}
-   <button class="danger" onclick="removeWatch(${i})">حذف</button>
-  </div>
- `).join("") || `<p class="muted">قائمة المراقبة فارغة.</p>`;
+let w=getWatch();
+
+$("watchRows").innerHTML=w.map((x,i)=>
+`<div class="card" style="margin-top:8px">
+<b>${esc(x.ticker)}</b> — ${esc(x.note||"")}
+<button class="danger" onclick="removeWatch(${i})">حذف</button>
+</div>`
+).join("")||'<p class="muted">قائمة المراقبة فارغة.</p>';
 }
 
 function removeWatch(i){
- const w=getWatch();
- w.splice(i,1);
- localStorage.setItem(WATCH_KEY,JSON.stringify(w));
- renderWatch();
+
+let w=getWatch();
+w.splice(i,1);
+
+localStorage.setItem(WATCH_KEY,JSON.stringify(w));
+renderWatch();
 }
 
 $("addWatch").onclick=()=>{
- const ticker=$("watchTicker").value.trim().toUpperCase();
- if(!ticker){alert("أدخل رمز السهم.");return;}
 
- const w=getWatch();
+let ticker=$("watchTicker").value.trim().toUpperCase();
+if(!ticker)return;
 
- if(!w.some(x=>x.ticker===ticker)){
-  w.push({ticker,note:$("watchNote").value.trim()});
- }
+let w=getWatch();
 
- localStorage.setItem(WATCH_KEY,JSON.stringify(w));
- $("watchTicker").value="";
- $("watchNote").value="";
- renderWatch();
+if(!w.some(x=>x.ticker===ticker))
+w.push({ticker,note:$("watchNote").value.trim()});
+
+localStorage.setItem(WATCH_KEY,JSON.stringify(w));
+
+$("watchTicker").value="";
+$("watchNote").value="";
+
+renderWatch();
 };
 
-/* البحث عن الأعمدة */
-function findColumn(headers,aliases){
- const wanted=aliases.map(norm);
- return headers.findIndex(h=>wanted.includes(norm(h)));
+function headerIndex(headers,aliases){
+const wanted=aliases.map(norm);
+return headers.findIndex(h=>wanted.includes(norm(h)))
 }
 
-/* أسماء الأعمدة المحتملة */
-const ALIASES={
- date:["Session","Date","Séance","Seance","Trading Date","Session Date"],
- ticker:["Ticker","Symbol","Code","Symbole","Ticker Code"],
- name:["Instrument","Name","Company","Valeur","Security"],
- open:["Opening","Open","Ouverture"],
- close:["Last Price","LastPrice","Close","Closing","Dernier Cours","DernierCours","Last"],
- high:["High","Plus Haut","Highest"],
- low:["Low","Plus Bas","Lowest"],
- volume:["Volume (MAD)","Volume MAD","Volume","Trading Value","Traded Value","Valeur des transactions"],
- shares:["Traded Shares","Shares","Titres Échangés","Titres Echanges"],
- trades:["Number of Trades","Trades","Nb Transactions","Nombre de transactions"],
- cap:["Market Capitalization","Market Cap","Capitalisation"]
+function splitCSV(text,delimiter){
+
+let rows=[],row=[],field="",quoted=false;
+
+for(let i=0;i<text.length;i++){
+
+const c=text[i];
+
+if(c==='"'){
+if(quoted&&text[i+1]==='"'){
+field+='"';i++;
+}else quoted=!quoted;
+
+}else if(c===delimiter&&!quoted){
+row.push(field);
+field="";
+
+}else if((c==="\n"||c==="\r")&&!quoted){
+
+if(c==="\r"&&text[i+1]==="\n")i++;
+
+row.push(field);
+
+if(row.some(x=>String(x).trim()!==""))
+rows.push(row);
+
+row=[];
+field="";
+
+}else{
+field+=c;
+}
+}
+
+row.push(field);
+
+if(row.some(x=>String(x).trim()!==""))
+rows.push(row);
+
+return rows;
+}
+
+function detectDelimiter(line){
+
+let best=",",score=-1;
+
+for(const d of [",",";","\t","|"]){
+let n=splitCSV(line,d)[0]?.length||0;
+
+if(n>score){
+score=n;
+best=d;
+}
+}
+
+return best;
+}
+
+function findHeaderRow(rows){
+
+const aliases=["Ticker","Code","Symbole","Session","Séance","Seance","Date","Last Price","Dernier Cours","Close"];
+
+for(let i=0;i<Math.min(rows.length,20);i++){
+
+const h=rows[i].map(x=>String(x).replace(/^\uFEFF/,"").trim());
+
+if(
+headerIndex(h,["Ticker","Code","Symbole"])>=0&&
+headerIndex(h,["Session","Séance","Seance","Date"])>=0&&
+headerIndex(h,["Last Price","Dernier Cours","Close"])>=0
+)return i;
+}
+
+return -1;
+}
+
+function rowsFromCSV(text){
+
+text=text.replace(/^\uFEFF/,"").replace(/^\u0000+/,"");
+
+const first=text.split(/\r?\n/).find(x=>x.trim())||"";
+const d=detectDelimiter(first);
+const rows=splitCSV(text,d);
+const hi=findHeaderRow(rows);
+
+if(hi<0)throw new Error("لم يتم العثور على عناوين الأعمدة");
+
+const headers=rows[hi].map(x=>String(x).trim().replace(/^\uFEFF/,""));
+
+return rows.slice(hi+1)
+.filter(r=>r.some(x=>String(x).trim()))
+.map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??""])));
+}
+
+function rowsFromSheet(sheet){
+
+const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:"",raw:true});
+const hi=findHeaderRow(matrix);
+
+if(hi<0)return [];
+
+const headers=matrix[hi].map(x=>String(x).trim());
+
+return matrix.slice(hi+1)
+.filter(r=>r.some(x=>String(x).trim()!==""))
+.map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??""])));
+}
+
+function recordFromRow(row){
+
+const keys=Object.keys(row);
+
+const get=aliases=>{
+let i=headerIndex(keys,aliases);
+return i<0?"":row[keys[i]];
 };
 
-/* البحث عن صف العناوين حتى لو لم يكن أول صف */
-function findHeaderRow(matrix){
- for(let i=0;i<Math.min(matrix.length,30);i++){
-  const row=(matrix[i]||[]).map(x=>String(x??"").trim());
-  const hasDate=findColumn(row,ALIASES.date)>=0;
-  const hasTicker=findColumn(row,ALIASES.ticker)>=0;
-  const hasClose=findColumn(row,ALIASES.close)>=0;
+return normalizeStored({
 
-  if(hasDate && hasTicker && hasClose){
-   return i;
-  }
- }
- return -1;
+ticker:get(["Ticker","Code","Symbole","Symbol"]),
+name:get(["Instrument","Name","Valeur","Company"]),
+date:get(["Séance","Seance","Session","Date","Session Date"]),
+open:get(["Ouverture","Opening","Open"]),
+close:get(["Dernier Cours","DernierCours","Last Price","LastPrice","Close","Closing"]),
+high:get(["Plus Haut","High"]),
+low:get(["Plus Bas","Low"]),
+volume:get(["Volume (MAD)","Volume MAD","Volume","Trading Value","Volume Traded (MAD)"]),
+shares:get(["Titres Échangés","Titres Echanges","Traded Shares","Shares"]),
+trades:get(["Nb Transactions","Number of Trades","Trades"]),
+cap:get(["Capitalisation","Market Capitalization","Market Cap"])
+
+});
 }
 
-/* قراءة صفوف الملف وتحويلها */
-function convertMatrix(matrix){
- if(!matrix || !matrix.length) return [];
-
- const headerIndex=findHeaderRow(matrix);
- if(headerIndex<0) return [];
-
- const headers=matrix[headerIndex].map(x=>String(x??"").trim());
-
- const columns={};
- for(const key of Object.keys(ALIASES)){
-  columns[key]=findColumn(headers,ALIASES[key]);
- }
-
- const output=[];
-
- for(let i=headerIndex+1;i<matrix.length;i++){
-  const row=matrix[i]||[];
-
-  const get=key=>{
-   const index=columns[key];
-   return index>=0 ? row[index] : "";
-  };
-
-  const item={
-   ticker:get("ticker"),
-   name:get("name"),
-   date:get("date"),
-   open:get("open"),
-   close:get("close"),
-   high:get("high"),
-   low:get("low"),
-   volume:get("volume"),
-   shares:get("shares"),
-   trades:get("trades"),
-   cap:get("cap")
-  };
-
-  const rec=normalizeStored(item);
-  if(rec) output.push(rec);
- }
-
- return output;
-}
-
-/* قراءة CSV أو Excel */
-async function readFileRows(file){
- if(typeof XLSX==="undefined"){
-  throw new Error("مكتبة قراءة Excel لم تُحمّل. تحقق من الإنترنت.");
- }
-
- const buffer=await file.arrayBuffer();
-
- const workbook=XLSX.read(buffer,{
-  type:"array",
-  cellDates:true,
-  raw:true
- });
-
- if(!workbook.SheetNames || !workbook.SheetNames.length){
-  throw new Error("الملف لا يحتوي على ورقة بيانات.");
- }
-
- let all=[];
-
- for(const sheetName of workbook.SheetNames){
-  const sheet=workbook.Sheets[sheetName];
-  const matrix=XLSX.utils.sheet_to_json(sheet,{
-   header:1,
-   defval:"",
-   raw:true,
-   blankrows:false
-  });
-
-  const rows=convertMatrix(matrix);
-  all=all.concat(rows);
- }
-
- return all;
-}
-
-/* استيراد الملفات */
 async function importFiles(){
- const files=Array.from($("excelFiles").files||[]);
 
- if(!files.length){
-  $("importStatus").textContent="اختر ملف CSV أو Excel أولاً.";
-  return;
- }
+const files=[...$("excelFiles").files];
 
- const btn=$("importBtn");
- btn.disabled=true;
- btn.textContent="جارٍ الاستيراد...";
-
- let added=0;
- let skippedFiles=0;
- let errors=[];
- let importedNames=[];
-
- try{
-  for(const file of files){
-   try{
-    const rows=await readFileRows(file);
-
-    if(!rows.length){
-     skippedFiles++;
-     errors.push(file.name+" : لم يتم التعرف على الأعمدة أو السجلات.");
-     continue;
-    }
-
-    let fileAdded=0;
-
-    for(const rec of rows){
-     const index=records.findIndex(x=>
-      x.ticker===rec.ticker && x.date===rec.date
-     );
-
-     if(index>=0){
-      records[index]=rec;
-     }else{
-      records.push(rec);
-     }
-
-     added++;
-     fileAdded++;
-    }
-
-    importedNames.push(file.name+" ("+fileAdded+" سجل)");
-   }catch(err){
-    skippedFiles++;
-    errors.push(file.name+" : "+(err.message||"خطأ غير معروف"));
-   }
-  }
-
-  records.sort((a,b)=>
-   a.ticker.localeCompare(b.ticker)||a.date.localeCompare(b.date)
-  );
-
-  saveRecords();
-  refresh();
-
-  const lastDate=records.map(r=>r.date).sort().at(-1)||"";
-
-  let message="انتهى الاستيراد.\n";
-  message+="السجلات المضافة أو المحدّثة: "+added+"\n";
-  message+="الملفات التي لم تُقرأ: "+skippedFiles+"\n";
-
-  if(importedNames.length){
-   message+="\nالملفات الناجحة:\n"+importedNames.join("\n");
-  }
-
-  if(errors.length){
-   message+="\n\nتفاصيل:\n"+errors.join("\n");
-  }
-
-  message+="\n\nآخر تاريخ في البيانات: "+dateFmt(lastDate);
-
-  $("importStatus").textContent=message;
-
- }catch(err){
-  $("importStatus").textContent="حدث خطأ أثناء الاستيراد: "+err.message;
- }finally{
-  btn.disabled=false;
-  btn.textContent="استيراد الملفات المحددة";
- }
+if(!files.length){
+$("importStatus").textContent="اختر ملف CSV أو Excel أولاً.";
+return;
 }
 
-$("importBtn").addEventListener("click",importFiles);
+const btn=$("importBtn");
 
-/* النسخة الاحتياطية */
+btn.disabled=true;
+$("importStatus").textContent="جارٍ قراءة الملفات...";
+
+let added=0,skipped=0,errors=[];
+
+try{
+
+for(const file of files){
+
+try{
+
+let rows=[];
+const ext=file.name.toLowerCase().split(".").pop();
+
+if(ext==="csv"||ext==="txt"){
+
+let text=await file.text();
+
+if(text.includes("\u0000")){
+
+const buf=await file.arrayBuffer();
+const bytes=new Uint8Array(buf);
+
+let decoded="";
+
+try{
+decoded=new TextDecoder("utf-16le").decode(bytes);
+}catch{}
+
+if(decoded.includes("Ticker"))text=decoded;
+}
+
+rows=rowsFromCSV(text);
+
+}else{
+
+if(typeof XLSX==="undefined")
+throw new Error("مكتبة Excel غير متاحة؛ افتح التطبيق مع الإنترنت");
+
+const buf=await file.arrayBuffer();
+const wb=XLSX.read(buf,{type:"array",cellDates:true});
+
+for(const sn of wb.SheetNames){
+
+const part=rowsFromSheet(wb.Sheets[sn]);
+
+if(part.length)rows.push(...part);
+}
+}
+
+if(!rows.length)
+throw new Error("لم يتم التعرف على عناوين الأعمدة أو لا توجد صفوف بيانات");
+
+let valid=0;
+
+for(const row of rows){
+
+const rec=recordFromRow(row);
+
+if(!rec){
+skipped++;
+continue;
+}
+
+const ix=records.findIndex(x=>
+x.ticker===rec.ticker&&x.date===rec.date
+);
+
+if(ix>=0)records[ix]=rec;
+else records.push(rec);
+
+added++;
+valid++;
+}
+
+if(!valid)
+errors.push(file.name+" (لم يتم التعرف على البيانات؛ راجع عناوين الأعمدة والتاريخ)");
+
+}catch(e){
+errors.push(file.name+": "+e.message);
+}
+}
+
+records.sort((a,b)=>
+a.ticker.localeCompare(b.ticker)||a.date.localeCompare(b.date)
+);
+
+saveRecords();
+refresh();
+
+const last=records.map(r=>r.date).sort().at(-1)||"—";
+
+$("importStatus").textContent=
+`انتهى الاستيراد. السجلات المستوردة/المحدّثة: ${added}، الصفوف المتجاهلة: ${skipped}.${errors.length?" ملاحظات: "+errors.join(" | "):""} آخر تاريخ: ${dateFmt(last)}`;
+
+}finally{
+btn.disabled=false;
+}
+}
+
+$("importBtn").onclick=importFiles;
+
 $("backupBtn").onclick=()=>{
- const backup={
-  records:records,
-  watch:getWatch(),
-  created:new Date().toISOString()
- };
 
- const blob=new Blob(
-  [JSON.stringify(backup,null,2)],
-  {type:"application/json"}
- );
+let blob=new Blob(
+[JSON.stringify({records,watch:getWatch()},null,2)],
+{type:"application/json"}
+);
 
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download="bourse-radar-backup.json";
- a.click();
+let a=document.createElement("a");
 
- setTimeout(()=>URL.revokeObjectURL(url),1000);
+a.href=URL.createObjectURL(blob);
+a.download="bourse-radar-backup.json";
+a.click();
+
+URL.revokeObjectURL(a.href);
 };
 
-/* استعادة النسخة الاحتياطية */
 $("restoreFile").onchange=async e=>{
- const file=e.target.files[0];
- if(!file)return;
 
- try{
-  const data=JSON.parse(await file.text());
+let f=e.target.files[0];
+if(!f)return;
 
-  if(!Array.isArray(data.records)){
-   throw new Error("لا توجد سجلات في النسخة الاحتياطية.");
-  }
+try{
 
-  const restored=data.records.map(normalizeStored).filter(Boolean);
+let x=JSON.parse(await f.text());
 
-  if(!restored.length){
-   throw new Error("لم يتم العثور على بيانات صالحة.");
-  }
+if(Array.isArray(x.records)){
 
-  records=restored;
-  saveRecords();
+records=x.records.map(normalizeStored).filter(Boolean);
 
-  if(Array.isArray(data.watch)){
-   localStorage.setItem(WATCH_KEY,JSON.stringify(data.watch));
-  }
+saveRecords();
 
-  refresh();
-  $("importStatus").textContent="تمت استعادة النسخة الاحتياطية بنجاح.";
+if(Array.isArray(x.watch))
+localStorage.setItem(WATCH_KEY,JSON.stringify(x.watch));
 
- }catch(err){
-  $("importStatus").textContent="تعذرت الاستعادة: "+err.message;
- }
+refresh();
+
+$("importStatus").textContent="تمت استعادة النسخة الاحتياطية.";
+}
+
+}catch{
+$("importStatus").textContent="ملف النسخة الاحتياطية غير صالح.";
+}
 };
 
-/* التبويبات */
-document.querySelectorAll(".tab").forEach(button=>{
- button.addEventListener("click",()=>{
-  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
-  document.querySelectorAll(".section").forEach(x=>x.classList.remove("active"));
+document.querySelectorAll(".tab").forEach(b=>{
 
-  button.classList.add("active");
-  $(button.dataset.tab).classList.add("active");
+b.onclick=()=>{
 
-  if(button.dataset.tab==="analysis") renderAnalysis();
- });
+document.querySelectorAll(".tab,.section").forEach(x=>
+x.classList.remove("active")
+);
+
+b.classList.add("active");
+$(b.dataset.tab).classList.add("active");
+
+if(b.dataset.tab==="analysis")
+renderAnalysis();
+};
+
 });
 
-/* أحداث البحث */
-$("searchStock").addEventListener("input",refresh);
-$("sortMarket").addEventListener("change",refresh);
-$("analysisTicker").addEventListener("change",renderAnalysis);
+$("searchStock").oninput=refresh;
+$("sortMarket").onchange=refresh;
+$("analysisTicker").onchange=renderAnalysis;
 
-/* تشغيل التطبيق */
 loadRecords();
 refresh();
 
