@@ -641,4 +641,215 @@ $("addWatch").onclick=()=>{
  let ticker=$("watchTicker").value.trim().toUpperCase();
  if(!ticker)return;
  let w=getWatch();
- if(!w.some(x=>x
+ if(!w.some(x=>x.ticker===ticker))w.push({ticker,note:$("watchNote").value.trim()});
+ localStorage.setItem(WATCH_KEY,JSON.stringify(w));
+ $("watchTicker").value="";$("watchNote").value="";
+ renderWatch();
+};
+
+/* استيراد CSV */
+function splitCSV(text,delimiter){
+ let rows=[],row=[],field="",quoted=false;
+ for(let i=0;i<text.length;i++){
+  let c=text[i];
+  if(c==='"'){
+   if(quoted&&text[i+1]==='"'){field+='"';i++}
+   else quoted=!quoted;
+  }else if(c===delimiter&&!quoted){row.push(field);field=""}
+  else if((c==="\n"||c==="\r")&&!quoted){
+   if(c==="\r"&&text[i+1]==="\n")i++;
+   row.push(field);if(row.some(x=>String(x).trim()))rows.push(row);
+   row=[];field="";
+  }else field+=c;
+ }
+ row.push(field);if(row.some(x=>String(x).trim()))rows.push(row);
+ return rows;
+}
+function detectDelimiter(line){
+ let best=",",score=0;
+ [",",";","\t","|"].forEach(d=>{
+  let n=splitCSV(line,d)[0]?.length||0;
+  if(n>score){score=n;best=d}
+ });
+ return best;
+}
+function findHeader(rows){
+ for(let i=0;i<Math.min(rows.length,20);i++){
+  let h=rows[i].map(x=>norm(x));
+  if(h.some(x=>["ticker","code","symbole","symbol"].includes(x))&&
+     h.some(x=>["session","seance","date"].includes(x))&&
+     h.some(x=>["lastprice","derniercours","close","closing"].includes(x)))return i;
+ }
+ return -1;
+}
+function csvRows(text){
+ text=text.replace(/^\uFEFF/,"");
+ let first=text.split(/\r?\n/).find(x=>x.trim())||"";
+ let rows=splitCSV(text,detectDelimiter(first)),hi=findHeader(rows);
+ if(hi<0)throw Error("لم يتم العثور على عناوين الأعمدة");
+ let headers=rows[hi].map(x=>String(x).trim());
+ return rows.slice(hi+1).map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??""])));
+}
+function rowRecord(row){
+ let keys=Object.keys(row);
+ let get=aliases=>{
+  let k=keys.find(x=>aliases.map(norm).includes(norm(x)));
+  return k?row[k]:"";
+ };
+ return normalizeRecord({
+  ticker:get(["Ticker","Code","Symbole","Symbol"]),
+  name:get(["Instrument","Name","Valeur","Company"]),
+  date:get(["Session","Séance","Seance","Date"]),
+  open:get(["Opening","Open","Ouverture"]),
+  close:get(["Last Price","LastPrice","Dernier Cours","Close","Closing"]),
+  high:get(["High","Plus Haut"]),low:get(["Low","Plus Bas"]),
+  volume:get(["Volume (MAD)","Volume MAD","Volume","Trading Value"]),
+  shares:get(["Traded Shares","Shares","Titres Échangés"]),
+  trades:get(["Number of Trades","Trades","Nb Transactions"])
+ });
+}
+async function importFiles(){
+ let files=[...$("excelFiles").files];
+ if(!files.length){$("importStatus").textContent="اختر ملفاً أولاً.";return}
+ $("importBtn").disabled=true;
+ let added=0,skipped=0,errors=[];
+ try{
+  for(let f of files){
+   try{
+    let rows=[],ext=f.name.toLowerCase().split(".").pop();
+    if(ext==="csv"||ext==="txt"){
+     let text=await f.text();
+     if(text.includes("\u0000")){
+      let b=await f.arrayBuffer();
+      text=new TextDecoder("utf-16le").decode(b);
+     }
+     rows=csvRows(text);
+    }else{
+     if(!window.XLSX)throw Error("مكتبة Excel غير متاحة. افتح التطبيق بالإنترنت.");
+     let b=await f.arrayBuffer(),wb=XLSX.read(b,{type:"array",cellDates:true});
+     wb.SheetNames.forEach(sn=>{
+      let matrix=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:"",raw:true});
+      let hi=findHeader(matrix);
+      if(hi>=0){
+       let heads=matrix[hi].map(String);
+       matrix.slice(hi+1).forEach(row=>{
+        rows.push(Object.fromEntries(heads.map((h,i)=>[h,row[i]??""]));
+       });
+      }
+     });
+    }
+    let valid=0;
+    rows.forEach(row=>{
+     let r=rowRecord(row);
+     if(!r){skipped++;return}
+     let i=records.findIndex(x=>x.ticker===r.ticker&&x.date===r.date);
+     if(i>=0)records[i]=r;else records.push(r);
+     valid++;added++;
+    });
+    if(!valid)errors.push(f.name+": لا توجد سجلات صالحة");
+   }catch(e){errors.push(f.name+": "+e.message)}
+  }
+  records.sort((a,b)=>a.ticker.localeCompare(b.ticker)||a.date.localeCompare(b.date));
+  saveRecords();refresh();
+  $("importStatus").textContent=
+   `تم الاستيراد. سجلات أضيفت/حُدثت: ${added}، صفوف متجاهلة: ${skipped}. ${errors.join(" | ")}`;
+ }finally{$("importBtn").disabled=false}
+}
+$("importBtn").onclick=importFiles;
+
+/* النسخ الاحتياطي والاستعادة */
+$("backupBtn").onclick=()=>{
+ let data={
+  records,watch:getWatch(),portfolio:getPortfolio(),
+  catalog:JSON.parse(localStorage.getItem(CATALOG_KEY)||"[]"),
+  createdAt:new Date().toISOString()
+ };
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ let a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download="bourse-radar-backup.json";a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$("restoreFile").onchange=async e=>{
+ let f=e.target.files[0];if(!f)return;
+ try{
+  let x=JSON.parse(await f.text());
+  if(Array.isArray(x.records)){
+   let old=records.slice();
+   x.records.map(normalizeRecord).filter(Boolean).forEach(r=>{
+    let i=old.findIndex(z=>z.ticker===r.ticker&&z.date===r.date);
+    if(i>=0)old[i]=r;else old.push(r);
+   });
+   records=old;saveRecords();
+   if(Array.isArray(x.watch))localStorage.setItem(WATCH_KEY,JSON.stringify(x.watch));
+   if(Array.isArray(x.portfolio))savePortfolio(x.portfolio);
+   if(Array.isArray(x.catalog))localStorage.setItem(CATALOG_KEY,JSON.stringify(x.catalog));
+   refresh();$("importStatus").textContent="تمت الاستعادة والدمج دون حذف السجلات القديمة.";
+  }else throw Error("صيغة غير صالحة");
+ }catch(err){$("importStatus").textContent="تعذر استعادة الملف: "+err.message}
+};
+
+/* تحليل الصور OCR */
+let selectedImages=[];
+$("imageFiles").onchange=e=>{
+ selectedImages=[...e.target.files];
+ $("imagePreview").innerHTML="";
+ selectedImages.forEach(f=>{
+  let img=document.createElement("img");
+  img.className="preview";img.src=URL.createObjectURL(f);
+  $("imagePreview").appendChild(img);
+ });
+ $("imageStatus").textContent=`تم اختيار ${selectedImages.length} صورة.`;
+};
+$("analyzeImages").onclick=async()=>{
+ if(!selectedImages.length){
+  $("imageStatus").textContent="اختر صورة أولاً.";return;
+ }
+ if(!window.Tesseract){
+  $("imageStatus").textContent="مكتبة OCR غير متاحة. تحقق من الإنترنت.";return;
+ }
+ $("analyzeImages").disabled=true;
+ let all=[];
+ try{
+  for(let i=0;i<selectedImages.length;i++){
+   $("imageStatus").textContent=`جارٍ تحليل الصورة ${i+1} من ${selectedImages.length}...`;
+   let result=await Tesseract.recognize(selectedImages[i],"eng");
+   all.push(result.data.text||"");
+  }
+  let text=all.join("\n\n--- صورة جديدة ---\n\n");
+  $("ocrResult").value=text;
+  let lines=text.split(/\n/).map(x=>x.trim()).filter(Boolean);
+  let numsFound=text.match(/\d+(?:[.,]\d+)?/g)||[];
+  $("imageReport").innerHTML=
+   `<b>نتيجة قراءة الصور</b><br>
+   عدد الصور: ${selectedImages.length}<br>
+   عدد الأسطر المستخرجة: ${lines.length}<br>
+   عدد القيم الرقمية التي تم التعرف عليها: ${numsFound.length}<br>
+   <hr>
+   تمت قراءة النصوص الظاهرة. راجع الأرقام يدوياً قبل استخدامها في التحليل.
+   <br><small>هذه القراءة لا تثبت تنفيذ الأوامر ولا تكشف هوية أصحابها.</small>`;
+  $("imageStatus").textContent="اكتمل استخراج النصوص.";
+ }catch(e){
+  $("imageStatus").textContent="تعذر تحليل الصورة: "+e.message;
+ }finally{$("analyzeImages").disabled=false}
+};
+
+/* التنقل */
+document.querySelectorAll("nav button").forEach(b=>{
+ b.addEventListener("click",()=>{
+  document.querySelectorAll("nav button,.section").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  $(b.dataset.tab).classList.add("active");
+  if(b.dataset.tab==="analysis")renderAnalysis();
+  if(b.dataset.tab==="portfolio")renderPortfolio();
+ });
+});
+$("searchStock").oninput=refresh;
+$("sortMarket").onchange=refresh;
+$("analysisTicker").onchange=renderAnalysis;
+
+/* بدء التشغيل */
+loadRecords();
+refresh();
+</script>
+</body>
+</html>
