@@ -671,37 +671,278 @@ $("restoreFile").onchange=async e=>{
  e.target.value="";
 };
 
-/* مختبر الصور */
+/* مختبر الصور - OCR وتحليل Time and Sales */
+
 let selectedImages=[];
+
 $("imageFiles").onchange=e=>{
  selectedImages=[...e.target.files];
  $("imagePreview").innerHTML="";
+
  selectedImages.forEach(f=>{
   let img=document.createElement("img");
-  img.className="preview";img.src=URL.createObjectURL(f);
+  img.className="preview";
+  img.src=URL.createObjectURL(f);
   $("imagePreview").appendChild(img);
  });
+
  $("imageStatus").textContent=`تم اختيار ${selectedImages.length} صورة.`;
+ $("imageReport").innerHTML="اضغط على تحليل الصور لاستخراج العمليات.";
 };
+
+function parseTimeSales(text){
+ const lines=text.split(/\r?\n/);
+ const trades=[];
+
+ for(let line of lines){
+  line=line.replace(/\u00a0/g," ").trim();
+  if(!/\d{1,2}:\d{2}:\d{2}/.test(line))continue;
+
+  const timeMatch=line.match(/\b(\d{1,2}:\d{2}:\d{2})\b/);
+  if(!timeMatch)continue;
+
+  const sideMatch=line.match(/\b(achat|vente|buy|sell)\b/i);
+  if(!sideMatch)continue;
+
+  const side=/achat|buy/i.test(sideMatch[1])?"شراء":"بيع";
+
+  let rest=line.slice(timeMatch.index+timeMatch[0].length);
+  rest=rest.slice(0,sideMatch.index-(timeMatch.index+timeMatch[0].length)+timeMatch[0].length);
+  rest=rest.replace(/[=|]/g," ").trim();
+
+  const tokens=rest.split(/\s+/).filter(Boolean);
+  let priceIndex=tokens.findIndex(x=>/^\d{1,6}[.,]\d{1,4}$/.test(x));
+
+  if(priceIndex<0)continue;
+
+  const price=num(tokens[priceIndex]);
+  let integers=tokens.slice(priceIndex+1)
+   .map(x=>x.replace(/[^\d]/g,""))
+   .filter(x=>x.length>0);
+
+  if(price<=0||integers.length<2)continue;
+
+  // آخر رقم يمثل عدد الأوامر، وما قبله يمثل الكمية
+  const orders=num(integers[integers.length-1]);
+  const quantity=num(integers.slice(0,-1).join(""));
+
+  if(quantity<=0||orders<=0)continue;
+
+  trades.push({
+   time:timeMatch[1],
+   price,
+   quantity,
+   orders,
+   side
+  });
+ }
+
+ return trades;
+}
+
+function median(values){
+ if(!values.length)return 0;
+ let a=[...values].sort((x,y)=>x-y);
+ let m=Math.floor(a.length/2);
+ return a.length%2?a[m]:(a[m-1]+a[m])/2;
+}
+
+function analyzeTimeSales(trades){
+ const buys=trades.filter(x=>x.side==="شراء");
+ const sells=trades.filter(x=>x.side==="بيع");
+
+ const buyQty=buys.reduce((s,x)=>s+x.quantity,0);
+ const sellQty=sells.reduce((s,x)=>s+x.quantity,0);
+ const total=buyQty+sellQty;
+
+ const buyValue=buys.reduce((s,x)=>s+x.quantity*x.price,0);
+ const sellValue=sells.reduce((s,x)=>s+x.quantity*x.price,0);
+
+ const quantities=trades.map(x=>x.quantity);
+ const med=median(quantities);
+ const threshold=Math.max(med*3,5000);
+
+ const large=trades.filter(x=>x.quantity>=threshold)
+  .sort((a,b)=>b.quantity-a.quantity);
+
+ const buyPct=total?buyQty/total*100:0;
+ const sellPct=total?sellQty/total*100:0;
+
+ let verdict="توازن نسبي بين الشراء والبيع";
+ let color="watch";
+
+ if(buyPct>=65){
+  verdict="ضغط شراء قوي في العمليات الظاهرة";
+  color="buy";
+ }else if(sellPct>=65){
+  verdict="ضغط بيع قوي في العمليات الظاهرة";
+  color="sell";
+ }
+
+ return {
+  buys,sells,buyQty,sellQty,buyValue,sellValue,
+  buyPct,sellPct,total,large,threshold,verdict,color
+ };
+}
+
+function renderTimeSales(trades){
+ if(!trades.length){
+  $("imageReport").innerHTML=
+   "<b>لم يتم التعرف على عمليات كافية.</b><br>تأكد أن الصورة تعرض جدول Time and Sales بوضوح، وأن كلمات Achat أو Vente ظاهرة.";
+  return;
+ }
+
+ const a=analyzeTimeSales(trades);
+
+ let bigHTML=a.large.length
+  ?a.large.map(x=>`
+   <tr>
+    <td>${esc(x.time)}</td>
+    <td>${fmt(x.price)}</td>
+    <td>${fmt(x.quantity,0)}</td>
+    <td>${x.side}</td>
+   </tr>`).join("")
+  :"<tr><td colspan='4'>لم يتم العثور على صفقة كبيرة حسب معيار الرصد.</td></tr>";
+
+ let rows=trades.map(x=>`
+  <tr>
+   <td>${esc(x.time)}</td>
+   <td>${fmt(x.price)}</td>
+   <td>${fmt(x.quantity,0)}</td>
+   <td>${fmt(x.orders,0)}</td>
+   <td class="${x.side==="شراء"?"positive":"negative"}">${x.side}</td>
+  </tr>`).join("");
+
+ $("imageReport").innerHTML=`
+  <h3>📊 تحليل العمليات المنفذة</h3>
+
+  <div class="grid">
+   <div class="card">
+    <div class="label">عدد العمليات</div>
+    <div class="value">${trades.length}</div>
+   </div>
+   <div class="card">
+    <div class="label">مجموع الشراء</div>
+    <div class="value positive">${fmt(a.buyQty,0)}</div>
+   </div>
+   <div class="card">
+    <div class="label">مجموع البيع</div>
+    <div class="value negative">${fmt(a.sellQty,0)}</div>
+   </div>
+   <div class="card">
+    <div class="label">إجمالي الكميات</div>
+    <div class="value">${fmt(a.total,0)}</div>
+   </div>
+  </div>
+
+  <div class="card">
+   <b>نسبة الشراء:</b> <span class="positive">${fmt(a.buyPct)}%</span>
+   <br>
+   <b>نسبة البيع:</b> <span class="negative">${fmt(a.sellPct)}%</span>
+   <br>
+   <b>قيمة عمليات الشراء:</b> ${fmt(a.buyValue,2)} MAD
+   <br>
+   <b>قيمة عمليات البيع:</b> ${fmt(a.sellValue,2)} MAD
+  </div>
+
+  <div class="signalbox">
+   <span class="signal ${a.color}">${a.verdict}</span>
+   <p>هذه النتيجة تخص العمليات التي ظهرت في الصور فقط.</p>
+  </div>
+
+  <h3>🐋 العمليات الكبيرة المرصودة</h3>
+  <p>حد الرصد الحالي: ${fmt(a.threshold,0)} سهم للعملية الواحدة.</p>
+  <div class="tablebox">
+   <table>
+    <thead><tr>
+     <th>الوقت</th><th>السعر</th><th>الكمية</th><th>النوع</th>
+    </tr></thead>
+    <tbody>${bigHTML}</tbody>
+   </table>
+  </div>
+
+  <h3>📋 جميع العمليات المستخرجة</h3>
+  <div class="tablebox">
+   <table>
+    <thead><tr>
+     <th>الوقت</th><th>السعر</th><th>الكمية</th><th>عدد الأوامر</th><th>النوع</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+   </table>
+  </div>
+
+  <div class="note">
+   تنبيه: تحليل الصورة لا يكشف هوية المشترين أو البائعين.
+   كما أن OCR قد يخطئ في قراءة بعض الأرقام، لذلك راجع الجدول المستخرج.
+   لا تعتبر هذه النتيجة وحدها توصية بالشراء أو البيع.
+  </div>
+ `;
+}
+
 $("analyzeImages").onclick=async()=>{
- if(!selectedImages.length){$("imageStatus").textContent="اختر صورة أولاً.";return}
- if(!window.Tesseract){$("imageStatus").textContent="مكتبة OCR غير متاحة. تحقق من الإنترنت.";return}
+ if(!selectedImages.length){
+  $("imageStatus").textContent="اختر صورة أولاً.";
+  return;
+ }
+
+ if(!window.Tesseract){
+  $("imageStatus").textContent="مكتبة OCR غير متاحة. تحقق من الإنترنت.";
+  return;
+ }
+
  $("analyzeImages").disabled=true;
+
  let all=[];
+
  try{
   for(let i=0;i<selectedImages.length;i++){
-   $("imageStatus").textContent=`جارٍ تحليل الصورة ${i+1} من ${selectedImages.length}...`;
-   let result=await Tesseract.recognize(selectedImages[i],"eng");
+   $("imageStatus").textContent=
+    `جارٍ قراءة الصورة ${i+1} من ${selectedImages.length}...`;
+
+   let result;
+
+   // محاولة التعرف بالإنجليزية والفرنسية
+   try{
+    result=await Tesseract.recognize(
+     selectedImages[i],
+     "eng+fra"
+    );
+   }catch(e){
+    // الرجوع إلى الإنجليزية إذا تعذر تحميل الفرنسية
+    result=await Tesseract.recognize(
+     selectedImages[i],
+     "eng"
+    );
+   }
+
    all.push(result.data.text||"");
   }
-  let text=all.join("\n\n--- صورة جديدة ---\n\n");
+
+  const text=all.join("\n\n");
   $("ocrResult").value=text;
-  let lines=text.split(/\n/).map(x=>x.trim()).filter(Boolean);
-  let numsFound=text.match(/\d+(?:[.,]\d+)?/g)||[];
-  $("imageReport").innerHTML=`<b>نتيجة قراءة الصور</b><br>عدد الصور: ${selectedImages.length}<br>عدد الأسطر: ${lines.length}<br>القيم الرقمية: ${numsFound.length}<br><small>راجع الأرقام يدوياً؛ هذه القراءة لا تثبت تنفيذ الأوامر.</small>`;
-  $("imageStatus").textContent="اكتمل استخراج النصوص.";
- }catch(e){$("imageStatus").textContent="تعذر تحليل الصورة: "+e.message}
- finally{$("analyzeImages").disabled=false}
+
+  const trades=parseTimeSales(text);
+
+  if(trades.length){
+   renderTimeSales(trades);
+   $("imageStatus").textContent=
+    `اكتمل التحليل: تم استخراج ${trades.length} عملية.`;
+  }else{
+   $("imageReport").innerHTML=`
+    <b>تم استخراج النص، لكن لم يتم التعرف على جدول العمليات.</b>
+    <p>قد تكون الصورة من نوع Profondeur de marché أو أن النص غير واضح.</p>
+    <p>راجع النص المستخرج أدناه.</p>
+   `;
+   $("imageStatus").textContent=
+    "اكتملت قراءة النص، ولم يتم التعرف على عمليات Time and Sales.";
+  }
+
+ }catch(e){
+  $("imageStatus").textContent=
+   "تعذر تحليل الصورة: "+e.message;
+ }finally{
+  $("analyzeImages").disabled=false;
+ }
 };
 
 /* التنقل */
