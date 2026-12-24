@@ -1,967 +1,285 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071522">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071b2c">
 <title>BOURSE RADAR MAROC</title>
-
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-
 <style>
-:root{
- --bg:#071522;--panel:#102638;--panel2:#163247;
- --text:#eef6fb;--muted:#9bb1c1;--green:#20c997;
- --red:#ff6b6b;--gold:#ffc857;--blue:#55b8ff;
- --purple:#c49aff;--line:#28475d
-}
-*{box-sizing:border-box}
-body{margin:0;background:linear-gradient(150deg,#061421,#0c2638);color:var(--text);font-family:Arial,system-ui,sans-serif}
-header{background:#081c2c;padding:16px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.wrap{max-width:1200px;margin:auto;padding:13px}
-h1{font-size:21px;margin:0 0 6px}
-h2,h3{margin-top:5px}
-p,.muted,small{color:var(--muted);font-size:13px;line-height:1.7}
-.badge{display:inline-block;background:#173c4c;color:#70e2c0;border-radius:20px;padding:5px 10px;font-size:12px;margin-top:7px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:12px 0}
-.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px}
-.label{color:var(--muted);font-size:12px}
-.value{font-size:20px;font-weight:bold;margin-top:6px;direction:ltr}
-nav{display:flex;gap:6px;overflow:auto;margin:12px 0;padding-bottom:5px}
-button,.tab{border:0;border-radius:9px;padding:10px 13px;background:var(--panel2);color:var(--text);font-weight:bold;cursor:pointer;white-space:nowrap}
-button.primary{background:#087f68}
-button.danger{background:#753c48}
-button:disabled{opacity:.5}
-.tab.active{background:#087f68}
-.section{display:none}
-.section.active{display:block}
+:root{--bg:#071522;--panel:#102638;--panel2:#163247;--text:#eef6fb;--muted:#9bb1c1;--green:#20c997;--red:#ff6b6b;--gold:#ffc857;--line:#28475d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#061421,#0c2638);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{padding:20px 16px;background:#081c2c;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.wrap{max-width:1100px;margin:auto;padding:14px}h1{font-size:21px;margin:0 0 5px}header p,.muted{color:var(--muted);font-size:13px;margin:0}
+.badge{display:inline-block;background:#173c4c;color:#70e2c0;border-radius:20px;padding:5px 10px;font-size:12px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.label{color:var(--muted);font-size:12px}.value{font-size:21px;font-weight:750;margin-top:5px;direction:ltr;text-align:right}
+nav{display:flex;gap:7px;overflow:auto;margin:12px 0}button,.tab{border:0;border-radius:9px;padding:10px 13px;background:var(--panel2);color:var(--text);font-weight:650;cursor:pointer;white-space:nowrap}
+button.primary{background:#087f68}button.danger{background:#753c48}button:disabled{opacity:.5}
+.tab.active{background:#087f68}.section{display:none}.section.active{display:block}
 input,select,textarea{background:#071b2a;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;width:100%;margin:6px 0}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.row>*{flex:1;min-width:130px}
-.tablebox{overflow:auto;margin-top:10px}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:650px}
-th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th{color:var(--muted)}
-.positive{color:var(--green)}
-.negative{color:var(--red)}
-.signal{display:inline-block;padding:5px 8px;border-radius:7px;font-size:12px;font-weight:bold}
-.buy{background:#123f35;color:#69e5bd}
-.watch{background:#4b3d1d;color:#ffe09a}
-.sell{background:#512b35;color:#ff9aa6}
-.whaleBuy{background:#075b42;color:#8affc8}
-.whaleSell{background:#721f32;color:#ffb0bb}
-.signalbox,.note{margin:10px 0;padding:12px;border-radius:10px;line-height:1.8;background:#0b2030;border:1px solid var(--line)}
-.note{background:#352e1b;border-color:#68542a;color:#ffe3a0}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-canvas{width:100%;height:340px;background:#091d2b;border-radius:10px;margin-top:10px}
-img.preview{max-width:100%;max-height:230px;border-radius:10px;margin:8px}
-footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
-@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}.value{font-size:17px}}
-</style>
-</head>
-
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1;min-width:140px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:650px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{color:#9bb1c1}
+.tablebox{overflow:auto;margin-top:10px}.positive{color:var(--green)}.negative{color:var(--red)}.warning{color:var(--gold)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpis .card{padding:11px}
+canvas{width:100%;height:220px;background:#091d2b;border-radius:10px;margin-top:12px}
+.signal{display:inline-block;padding:5px 9px;border-radius:8px;font-weight:750;font-size:12px}.signal.buy{background:#123f35;color:#69e5bd}.signal.watch{background:#4b3d1d;color:#ffe09a}.signal.sell{background:#512b35;color:#ff9aa6}.signalbox{margin:10px 0;padding:13px;border:1px solid var(--line);border-radius:12px;background:#0b2030;line-height:1.8}.ccs-score{font-size:34px;font-weight:800;line-height:1.2}.ccs-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.ccs-part{background:#0b2030;border:1px solid var(--line);border-radius:10px;padding:10px}.ccs-part b{display:block;font-size:18px;margin-top:5px}.ccs-meter{height:7px;background:#071522;border-radius:20px;overflow:hidden;margin-top:7px}.ccs-meter span{display:block;height:100%;background:#20c997}.ccs-muted{color:var(--muted);font-size:12px;line-height:1.7}.note{background:#352e1b;border:1px solid #68542a;padding:11px;border-radius:10px;color:#ffe3a0;font-size:13px;line-height:1.7}
+small{color:var(--muted)}footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.value{font-size:18px}.kpis{grid-template-columns:repeat(2,1fr)}.ccs-grid{grid-template-columns:repeat(2,1fr)}}
+</style></head>
 <body>
-<header>
- <div class="wrap">
-  <h1>📡 BOURSE RADAR MAROC</h1>
-  <p>رادار بورصة الدار البيضاء · التحليل الفني · السيولة · المحفظة</p>
-  <span class="badge">نسخة محلية · استيراد Excel وCSV</span>
-  <div class="row" style="margin-top:10px">
-   <a class="tab" href="https://www.casablanca-bourse.com/en/market-data/Cours" target="_blank" rel="noopener">أسعار البورصة الرسمية</a>
-   <a class="tab" href="https://www.casablanca-bourse.com/en/marches-produits/actions" target="_blank" rel="noopener">الأسهم المدرجة</a>
-  </div>
- </div>
-</header>
-
+<header><div class="wrap"><h1>📡 BOURSE RADAR MAROC</h1><p>رادار بورصة الدار البيضاء · تحليل البيانات التاريخية</p><span class="badge">نسخة محلية · بيانات رسمية مستوردة</span>
+<div class="row" style="margin-top:10px">
+<button class="primary" id="officialRefreshBtn" type="button">🔄 طلب تحديث من البورصة</button>
+<a class="tab" style="text-decoration:none" href="https://www.casablanca-bourse.com/en/market-data/Cours" target="_blank" rel="noopener">فتح أسعار البورصة الرسمية</a>
+<a class="tab" style="text-decoration:none" href="https://www.casablanca-bourse.com/market-data/volume" target="_blank" rel="noopener">فتح أحجام التداول الرسمية</a>
+</div></div></header>
 <main class="wrap">
-
 <div class="grid">
- <div class="card"><div class="label">عدد الأسهم في القائمة</div><div class="value" id="stockCount">0</div></div>
- <div class="card"><div class="label">الأسهم ذات البيانات</div><div class="value" id="dataStockCount">0</div></div>
+ <div class="card"><div class="label">عدد الأسهم</div><div class="value" id="stockCount">0</div></div>
  <div class="card"><div class="label">السجلات التاريخية</div><div class="value" id="recordCount">0</div></div>
+ <div class="card"><div class="label">قيمة تداول آخر جلسة</div><div class="value" id="marketVolume">—</div></div>
  <div class="card"><div class="label">آخر تاريخ مسجل</div><div class="value" id="lastDate">—</div></div>
 </div>
-
-<div class="note">
-التطبيق يستعمل البيانات المستوردة محلياً. لا يتصل حالياً بدفتر الأوامر الحقيقي بصورة آلية.
-إشارات الحيتان تقديرية وليست دليلاً على هوية المتداولين.
-</div>
-
+<div class="note">الربط الرسمي المتاح هنا: أزرار لفتح صفحات بورصة الدار البيضاء. لا توجد واجهة API عامة مجانية موثقة تتيح للتطبيق جلب الأسعار تلقائياً، كما أن الجلب المباشر من المتصفح قد يُمنع بسبب CORS. افتح صفحة الأسعار الرسمية، نزّل Excel/CSV ثم استورده هنا. زر «طلب تحديث من البورصة» يفتح المصدر الرسمي ولا يجلب الأسعار آلياً؛ التحديث الآلي الحقيقي يحتاج واجهة API أو خدمة رسمية تسمح بالوصول. بيانات الأسعار المنشورة على موقع البورصة متأخرة 15 دقيقة على الأقل. مؤشرات السيولة والضغط تقديرية وليست دفتر أوامر حقيقياً أو توصية استثمارية.</div>
 <nav>
-<button class="tab active" data-tab="market">السوق</button>
-<button class="tab" data-tab="signals">أفضل الفرص</button>
-<button class="tab" data-tab="whales">رادار الحيتان</button>
-<button class="tab" data-tab="analysis">التحليل والشموع</button>
-<button class="tab" data-tab="images">مختبر الصور</button>
-<button class="tab" data-tab="portfolio">محفظتي</button>
-<button class="tab" data-tab="watch">قائمتي</button>
-<button class="tab" data-tab="import">استيراد البيانات</button>
+<button class="tab active" data-tab="market">السوق</button><button class="tab" data-tab="signals">إشارات الأسهم</button><button class="tab" data-tab="import">استيراد CSV / Excel</button><button class="tab" data-tab="analysis">التحليل</button><button class="tab" data-tab="candles">🕯️ الشموع والثقة</button><button class="tab" data-tab="radar">رادار السيولة</button><button class="tab" data-tab="watch">قائمتي</button><button class="tab" data-tab="newlist">🆕 الأسهم الجديدة</button>
 </nav>
-
 <section id="market" class="section active panel">
- <h3>📊 الأسهم المدرجة</h3>
- <div class="row">
-  <input id="searchStock" placeholder="ابحث عن سهم أو شركة">
-  <select id="sortMarket">
-   <option value="ticker">حسب الرمز</option>
-   <option value="volume">الأعلى تداولاً</option>
-   <option value="change">أعلى تغير</option>
-  </select>
- </div>
- <div class="tablebox">
- <table><thead><tr>
- <th>السهم</th><th>آخر سعر</th><th>التغير</th><th>التداول MAD</th><th>رادار الحيتان</th><th>التاريخ</th>
- </tr></thead><tbody id="marketRows"></tbody></table>
- </div>
+ <div class="row"><input id="searchStock" placeholder="ابحث برمز السهم أو اسم الشركة"><select id="sortMarket"><option value="date">الأحدث تاريخاً</option><option value="volume">الأعلى قيمة تداول</option><option value="change">أعلى تغير يومي</option><option value="ticker">رمز السهم</option></select></div>
+ <div class="tablebox"><table><thead><tr><th>السهم</th><th>آخر سعر</th><th>التغير</th><th>قيمة التداول MAD</th><th>الإشارة</th><th>التاريخ</th></tr></thead><tbody id="marketRows"></tbody></table></div>
 </section>
-
 <section id="signals" class="section panel">
- <h3>🎯 أفضل الفرص المحتملة</h3>
- <p>تُحسب الإشارات عند توفر 21 جلسة على الأقل.</p>
- <div class="tablebox"><table><thead><tr>
- <th>السهم</th><th>السعر</th><th>RSI</th><th>مضاعف التداول</th><th>النقاط</th><th>الإشارة</th>
- </tr></thead><tbody id="signalRows"></tbody></table></div>
+ <h3>إشارات الأسهم · فرص محتملة ومراقبة وضغط بيع</h3>
+ <p class="muted">تُحسب الإشارة من اتجاه السعر مقارنة بمتوسط 20 جلسة، وRSI، ومتوسط التداول، وموقع الإغلاق داخل نطاق الجلسة.</p>
+ <div class="tablebox"><table><thead><tr><th>السهم</th><th>آخر سعر</th><th>التغير</th><th>RSI</th><th>مضاعف التداول</th><th>النقاط</th><th>الإشارة</th></tr></thead><tbody id="signalRows"></tbody></table></div>
+ <p class="muted">دخول محتمل لا يعني شراءً مؤكداً. يلزم التحقق من البيانات والسعر وظروف السوق قبل أي قرار.</p>
 </section>
-
-<section id="whales" class="section panel">
- <h3>🐋 رادار الحيتان</h3>
- <p>يرصد ارتفاع التداول وموقع الإغلاق مقارنة بالجلسات السابقة.</p>
- <div class="tablebox"><table><thead><tr>
- <th>السهم</th><th>قيمة التداول</th><th>متوسط 20 جلسة</th><th>المضاعف</th><th>موقع الإغلاق</th><th>القراءة</th>
- </tr></thead><tbody id="whaleRows"></tbody></table></div>
- <div class="note">لا يمكن إثبات التجميع أو التصريف من بيانات الشموع وحدها.</div>
+<section id="import" class="section panel">
+ <h3>استيراد ملفات بورصة الدار البيضاء</h3><p class="muted">يمكن اختيار عدة ملفات CSV أو Excel، ملف مستقل لكل سهم. يدعم العناوين الفرنسية والإنجليزية.</p>
+ <input type="file" id="excelFiles" accept=".xlsx,.xls,.csv" multiple>
+ <div class="row"><button class="primary" id="importBtn">استيراد الملفات المحددة</button><button id="backupBtn">نسخة احتياطية JSON</button><input type="file" id="restoreFile" accept=".json"></div>
+ <p id="importStatus" class="muted">لم يتم اختيار ملفات بعد.</p>
+ <small>الأعمدة المعتمدة: Séance / Ticker / Instrument / Dernier Cours / Volume (MAD).</small>
 </section>
-
 <section id="analysis" class="section panel">
- <h3>🕯️ التحليل الفني والشموع اليابانية</h3>
- <select id="analysisTicker"></select>
- <div class="kpis" id="analysisKpis"></div>
- <div id="analysisSignal" class="signalbox">اختر سهماً.</div>
- <canvas id="candleChart"></canvas>
- <div id="candleInfo" class="note"></div>
+ <h3>التحليل الفني</h3><select id="analysisTicker"></select>
+ <div class="kpis" id="analysisKpis"></div><div id="analysisSignal" class="signalbox">اختر سهماً لعرض الإشارة.</div><canvas id="priceChart" width="900" height="260"></canvas>
+ <div id="analysisText" class="note" style="margin-top:10px">اختر سهماً لعرض التحليل.</div>
 </section>
-
-<section id="images" class="section panel">
- <h3>🔬 مختبر دفتر الأوامر والعمليات</h3>
- <p>حمّل صورة واضحة من دفتر الأوامر أو سجل العمليات.</p>
- <input type="file" id="imageFiles" accept="image/*" multiple>
- <div id="imagePreview"></div>
- <button class="primary" id="analyzeImages">تحليل الصور واستخراج النص</button>
- <p id="imageStatus">لم يتم اختيار صورة.</p>
- <textarea id="ocrResult" rows="8" placeholder="النص المستخرج سيظهر هنا..."></textarea>
- <div id="imageReport" class="signalbox">سيظهر التقرير بعد التحليل.</div>
- <div class="note">OCR يستخرج النصوص الظاهرة فقط، ويجب مراجعة الأرقام يدوياً.</div>
+<section id="candles" class="section panel">
+ <h3>🕯️ مقياس موثوقية نماذج الشموع · CCS v1.0</h3>
+ <p class="muted">تقييم وصفي من 100 نقطة يعتمد على شكل النموذج، حجم التداول مقارنة بمتوسط 20 جلسة سابقة، السياق السابق، والتأكيد خلال الجلسات الثلاث التالية. لا يصدر توصيات شراء أو بيع.</p>
+ <label for="candleTicker" class="muted">اختر السهم</label><select id="candleTicker"></select>
+ <div id="candleConfidenceCard" class="signalbox">اختر سهماً لعرض النماذج المكتشفة.</div>
+ <div class="tablebox"><table><thead><tr><th>تاريخ النموذج</th><th>النموذج</th><th>الاتجاه الوصفي</th><th>الحجم ×</th><th>السياق</th><th>التأكيد</th><th>CCS</th><th>التقييم</th></tr></thead><tbody id="candleHistoryRows"></tbody></table></div>
+ <p class="ccs-muted">المنهجية: شكل النموذج 30 نقطة · حجم التداول 25 · السياق السابق 25 · التأكيد اللاحق 20. عند توفر عدد الأسهم المتداولة (shares) يُستخدم أولاً، وإلا تُستخدم قيمة التداول بالدرهم (volume MAD) كمقياس بديل. جلسة ظهور النموذج لا تُحسب كتأكيد. لا يُمنح التأكيد إلا بعد إغلاق الجلسات اللاحقة وتوفر بياناتها. إذا نقصت بيانات OHLC أو حجم التداول أو التاريخ المطلوب، تظهر حالة «بيانات غير كافية» بدلاً من اختلاق درجة.</p>
+ <p class="ccs-muted">تنبيه منهجي: الدرجة ليست احتمالاً إحصائياً للنجاح. يلزم اختبار تاريخي واسع ومقارنة النتائج الفعلية قبل اعتبارها مقياساً تنبؤياً.</p>
 </section>
-
-<section id="portfolio" class="section panel">
- <h3>💼 محفظتي</h3>
- <div class="row">
-  <input id="portTicker" placeholder="رمز السهم مثل ATW">
-  <input id="portQty" type="number" min="0" step="any" placeholder="الكمية">
-  <input id="portPrice" type="number" min="0" step="any" placeholder="متوسط الشراء">
-  <button class="primary" id="addPortfolio">إضافة للمحفظة</button>
- </div>
- <div class="grid">
-  <div class="card"><div class="label">رأس المال المستثمر</div><div class="value" id="invested">0</div></div>
-  <div class="card"><div class="label">القيمة الحالية</div><div class="value" id="currentValue">0</div></div>
-  <div class="card"><div class="label">الربح / الخسارة</div><div class="value" id="totalProfit">0</div></div>
-  <div class="card"><div class="label">النسبة</div><div class="value" id="totalProfitPct">0%</div></div>
- </div>
- <div class="tablebox"><table><thead><tr>
- <th>السهم</th><th>الكمية</th><th>متوسط الشراء</th><th>آخر سعر</th><th>القيمة</th><th>الربح / الخسارة</th><th>حذف</th>
- </tr></thead><tbody id="portfolioRows"></tbody></table></div>
- <p class="muted">الأسعار الحالية هي آخر أسعار مستوردة وليست أسعاراً حية.</p>
+<section id="radar" class="section panel">
+ <h3>رادار السيولة والضغط التقديري</h3><p class="muted">يرصد تضاعف قيمة التداول، وموقع الإغلاق داخل نطاق الجلسة، ويقارن ذلك بمتوسط آخر 20 جلسة.</p>
+ <div class="tablebox"><table><thead><tr><th>السهم</th><th>قيمة آخر جلسة</th><th>متوسط 20 جلسة</th><th>مضاعف السيولة</th><th>موقع الإغلاق</th><th>القراءة التقديرية</th></tr></thead><tbody id="radarRows"></tbody></table></div>
 </section>
-
 <section id="watch" class="section panel">
- <h3>⭐ قائمتي للمراقبة</h3>
- <div class="row">
-  <input id="watchTicker" placeholder="رمز السهم">
-  <input id="watchNote" placeholder="ملاحظة">
-  <button class="primary" id="addWatch">إضافة</button>
- </div>
+ <h3>قائمتي للمراقبة</h3><div class="row"><input id="watchTicker" placeholder="رمز السهم مثل ADI"><input id="watchNote" placeholder="ملاحظة"><button class="primary" id="addWatch">إضافة</button></div>
  <div id="watchRows"></div>
 </section>
-
-<section id="import" class="section panel">
- <h3>📥 استيراد بيانات Excel / CSV</h3>
- <p>يمكن تحديد عدة ملفات، ملف مستقل لكل سهم.</p>
- <input type="file" id="excelFiles" accept=".xlsx,.xls,.csv,.txt" multiple>
- <div class="row">
-  <button class="primary" id="importBtn">استيراد الملفات</button>
-  <button id="backupBtn">نسخة احتياطية JSON</button>
-  <input type="file" id="restoreFile" accept=".json">
- </div>
- <p id="importStatus">لم يتم اختيار ملفات بعد.</p>
- <p class="muted">الأعمدة: Session / Ticker / Instrument / Opening / Last Price / High / Low / Volume (MAD) / Traded Shares / Number of Trades.</p>
+<section id="newlist" class="section panel">
+ <h3>🆕 الأسهم التي ظهرت حديثاً في البيانات المستوردة</h3>
+ <p class="muted">يقارن التطبيق رموز الأسهم الحالية بالبيانات السابقة، ويعرض الرموز التي أضيفت بعد تشغيل هذه الخاصية. كما يعرض أول تاريخ متوفر لكل سهم. ظهور السهم هنا لا يثبت وحده تاريخ الإدراج الرسمي؛ تحقق من إعلان البورصة.</p>
+ <div class="row"><input id="newTicker" placeholder="رمز السهم الجديد"><input id="newName" placeholder="اسم الشركة"><button class="primary" id="addNewTicker">تسجيل سهم جديد</button></div>
+ <div id="newTickerStatus" class="muted"></div><div id="newTickerRows"></div>
+ <p><a href="https://www.casablanca-bourse.com/en/market-data/Cours" target="_blank" rel="noopener" style="color:#70e2c0">التحقق من الأسهم والأسعار في الموقع الرسمي</a></p>
 </section>
-
-</main>
-
-<footer>BOURSE RADAR MAROC · البيانات محفوظة محلياً على جهازك</footer>
-
+</main><footer>BOURSE RADAR MAROC · البيانات المحلية محفوظة على هذا الجهاز</footer>
 <script>
 "use strict";
-
 const DB_KEY="brm_market_data_v2";
 const WATCH_KEY="myStocks";
-const PORT_KEY="brm_portfolio_v1";
-const CATALOG_KEY="brm_stock_catalog_v1";
-
-const $=id=>document.getElementById(id);
+const HIGH_KEY="adiHighAlert", LOW_KEY="adiLowAlert";
+const NEW_TICKERS_KEY="brm_new_tickers_v1";
+const CCS_HISTORY_KEY="brm_candle_confidence_v1";
 let records=[];
-let storageWarning="";
-
-const STOCKS=[
-["AFI","AFRIC INDUSTRIES"],["AFM","AFMA"],["AGM","AGMA"],
-["AKT","AKDITAL"],["ADI","ALLIANCES"],["ALM","ALUMINIUM DU MAROC"],
-["ARD","ARADEI CAPITAL"],["ATL","ATLANTASANAD"],["ATW","ATTIJARIWAFA BANK"],
-["ATH","AUTO HALL"],["NEJ","AUTO NEJMA"],["BAL","BALIMA"],
-["BOA","BANK OF AFRICA"],["BCP","BANQUE CENTRALE POPULAIRE"],
-["BMCI","BMCI"],["CFG","CFG BANK"],["CRS","CARTIER SAADA"],
-["CAP","CASH PLUS"],["CMA","CIMENTS DU MAROC"],["CMG","CMGP GROUP"],
-["COL","COLORADO"],["CTM","CTM"],["CMT","COMPAGNIE MINIERE DE TOUISSIT"],
-["CSR","COSUMAR"],["CDM","CREDIT DU MAROC"],["CIH","CIH BANK"],
-["DRI","DARI COUSPATE"],["DLM","DELATTRE LEVIVIER"],
-["DHO","DELTA HOLDING"],["DIS","DIAC SALAF"],["DYT","DISTY TECHNOLOGIES"],
-["DWY","DISWAY"],["ADH","DOUJA PROM ADDOHA"],["NKL","ENNAKL"],
-["EQD","EQDOM"],["FBR","FENIE BROSSETTE"],["HPS","HPS"],
-["LHM","HOLCIM MAROC"],["IBC","IB MAROC"],["IMO","IMMORENTE INVEST"],
-["INV","INVOLYS"],["IAM","MAROC TELECOM"],["JET","JET CONTRACTORS"],
-["LBV","LABEL VIE"],["LES","LESIEUR CRISTAL"],["M2M","M2M GROUP"],
-["MOX","MAGHREB OXYGENE"],["MAB","MAGHREBAIL"],["MNG","MANAGEM"],
-["MSA","MARSA MAROC"],["MLE","MAROC LEASING"],["MDP","MED PAPER"],
-["MIC","MICRODATA"],["MUT","MUTANDIS"],["REB","REBAB COMPANY"],
-["RDS","RESIDENCES DAR SAADA"],["RIS","RISMA"],["SLF","SALAFIN"],
-["SAM","SAMIR"],["SAH","SANLAM MAROC"],["SMI","SMI"],
-["SNP","SNEP"],["SID","SONASID"],["SOT","SOTHEMA"],
-["SNA","STOKVIS NORD AFRIQUE"],["STR","STROC INDUSTRIE"],
-["TQM","TAQA MOROCCO"],["TMA","TOTALENERGIES MARKETING MAROC"],
-["TGC","TGCC"],["UMR","UNIMER"],["VCN","VICENNE"],
-["WAA","WAFA ASSURANCE"],["ZDJ","ZELLIDJA"],
-["GTM","SGTM"],["T2S","T2S GROUP"],["S2M","SOCIETE MAGHREBINE DE MONETIQUE"],
-["OUL","LES EAUX MINERALES D'OULMES"],["PRO","PROMOPHARM"],
-["SRM","SOCIETE DE REALISATIONS MECANIQUES"],["SBM","SOCIETE DES BOISSONS DU MAROC"]
-];
-
-function num(v){
- if(typeof v==="number")return Number.isFinite(v)?v:0;
- let s=String(v??"").trim().replace(/[\s\u00a0]/g,"");
- if(!s)return 0;
- if(s.includes(",")&&s.includes(".")){
-  s=s.lastIndexOf(",")>s.lastIndexOf(".")?s.replace(/\./g,"").replace(",","."):s.replace(/,/g,"");
- }else if(s.includes(",")){
-  let a=s.split(",");
-  s=a.length===2&&a[1].length<=2?a[0]+"."+a[1]:a.join("");
- }
- return Number(s.replace(/[^0-9.+-]/g,""))||0;
-}
-function norm(s){
- return String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
-}
+const $=id=>document.getElementById(id);
+const num=v=>{if(typeof v==="number")return Number.isFinite(v)?v:0;let s=String(v??"").trim().replace(/[\s\u00a0]/g,"").replace(/[٫]/g,".");if(!s)return 0;if(s.includes(",")&&s.includes(".")){s=s.lastIndexOf(",")>s.lastIndexOf(".")?s.replace(/\./g,"").replace(",","."):s.replace(/,/g,"")}else if(s.includes(",")){const a=s.split(",");s=a.length===2&&a[1].length<=2?a[0]+"."+a[1]:a.join("")}return Number(s.replace(/[^0-9.+-]/g,""))||0};
+function norm(s){return String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
 function parseDate(v){
- if(v instanceof Date&&!isNaN(v))return v.getFullYear()+"-"+String(v.getMonth()+1).padStart(2,"0")+"-"+String(v.getDate()).padStart(2,"0");
- if(typeof v==="number"&&v>20000&&v<80000&&window.XLSX){
-  let d=XLSX.SSF.parse_date_code(v);
-  if(d)return d.y+"-"+String(d.m).padStart(2,"0")+"-"+String(d.d).padStart(2,"0");
- }
- let s=String(v??"").trim();
+ if(v instanceof Date&&!isNaN(v))return `${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,"0")}-${String(v.getDate()).padStart(2,"0")}`;
+ if(typeof v==="number"&&v>20000&&v<80000&&typeof XLSX!=="undefined"){const d=XLSX.SSF.parse_date_code(v);if(d)return `${d.y}-${String(d.m).padStart(2,"0")}-${String(d.d).padStart(2,"0")}`}
+ let s=String(v??"").trim().replace(/^['"]|['"]$/g,"");
  let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
- if(m){
-  let a=+m[1],b=+m[2],y=+m[3],mo,day;
-  if(a>12){day=a;mo=b}else{mo=a;day=b}
-  if(mo<1||mo>12||day<1||day>31)return "";
-  return y+"-"+String(mo).padStart(2,"0")+"-"+String(day).padStart(2,"0");
- }
- m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
- if(m)return m[1]+"-"+String(+m[2]).padStart(2,"0")+"-"+String(+m[3]).padStart(2,"0");
+ // ملفات بورصة الدار البيضاء التي يرسلها المستخدم تستخدم الشهر/اليوم/السنة (MM/DD/YYYY).
+ if(m){const a=+m[1],b=+m[2],y=+m[3];let month,day;if(a>12&&b<=12){day=a;month=b}else{month=a;day=b}if(month<1||month>12||day<1||day>31)return "";const d=new Date(Date.UTC(y,month-1,day));if(d.getUTCMonth()!==month-1||d.getUTCDate()!==day)return "";return `${y}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`}
+ m=s.match(/^(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})/);if(m){const y=+m[1],mo=+m[2],d=+m[3];if(mo<1||mo>12||d<1||d>31)return "";return `${y}-${String(mo).padStart(2,"0")}-${String(d).padStart(2,"0")}`}
  return "";
 }
-function normalizeRecord(x){
- if(!x||typeof x!=="object")return null;
- let ticker=String(x.ticker??x.Ticker??x.Code??x.Symbol??"").trim().toUpperCase();
- let date=parseDate(x.date??x.Session??x.session??x.Séance??x.Date);
- let close=num(x.close??x["Last Price"]??x.lastPrice??x.Close??x.Closing);
- if(!ticker||!date||close<=0)return null;
- return {
-  ticker,
-  name:String(x.name??x.Instrument??x.instrument??x.Name??ticker),
-  date,
-  open:num(x.open??x.Opening??x.Open),
-  close,
-  high:num(x.high??x.High),
-  low:num(x.low??x.Low),
-  volume:num(x.volume??x["Volume (MAD)"]??x.Volume),
-  shares:num(x.shares??x["Traded Shares"]),
-  trades:num(x.trades??x["Number of Trades"])
- };
-}
-
-/* قراءة التخزين بأمان دون الكتابة فوق البيانات القديمة */
 function loadRecords(){
- records=[];
- storageWarning="";
  let raw=localStorage.getItem(DB_KEY);
- if(!raw)return;
- try{
-  let x=JSON.parse(raw);
-  let source=Array.isArray(x)?x:
-   Array.isArray(x?.records)?x.records:
-   Array.isArray(x?.data)?x.data:null;
-  if(!source){
-   storageWarning="تنبيه: تنسيق البيانات القديمة غير معروف. لم يتم تعديل التخزين.";
-   return;
+ if(raw){try{records=JSON.parse(raw)||[]}catch{records=[]}}
+ // Safe recovery: detect a prior imported array without deleting or modifying any old key.
+ if(!records.length){
+  for(let i=0;i<localStorage.length;i++){
+   const k=localStorage.key(i); if(!k||k===WATCH_KEY)continue;
+   try{const v=JSON.parse(localStorage.getItem(k));if(Array.isArray(v)&&v.length&&v.some(x=>x&&(x.ticker||x.Ticker)&& (x.date||x.Session||x.session))){
+    const recovered=v.map(x=>normalizeStored(x)).filter(Boolean);if(recovered.length>0){records=recovered;saveRecords();break;}
+   }}catch{}
   }
-  records=source.map(normalizeRecord).filter(Boolean);
-  if(source.length&&!records.length){
-   storageWarning="تنبيه: لم يتم التعرف على السجلات القديمة. احتفظنا بها دون تغيير.";
-  }
- }catch(e){
-  storageWarning="تنبيه: تعذرت قراءة البيانات القديمة. لم نحذفها أو نستبدلها.";
  }
 }
-function saveRecords(){
- localStorage.setItem(DB_KEY,JSON.stringify(records));
+function normalizeStored(x){
+ const ticker=String(x.ticker??x.Ticker??"").trim().toUpperCase();
+ const date=parseDate(x.date??x.Session??x.session??x.seance);
+ const close=num(x.close??x.lastPrice??x["Last Price"]??x["Dernier Cours"]);
+ if(!ticker||!date||!close)return null;
+ return {ticker,name:String(x.name??x.Instrument??x.instrument??ticker),date,open:num(x.open??x.Opening??x.Ouverture),close,high:num(x.high??x.High??x["Plus Haut"]),low:num(x.low??x.Low??x["Plus Bas"]),volume:num(x.volume??x["Volume (MAD)"]),shares:num(x.shares??x["Traded Shares"]??x["Titres Échangés"]),trades:num(x.trades??x["Number of Trades"]??x["Nb Transactions"]),cap:num(x.cap??x["Market Capitalization"]??x.Capitalisation)};
 }
-function history(t){return records.filter(x=>x.ticker===t).sort((a,b)=>a.date.localeCompare(b.date))}
-function latestRecords(){
- let m={};
- records.forEach(r=>{if(!m[r.ticker]||r.date>m[r.ticker].date)m[r.ticker]=r});
- return Object.values(m);
+function saveRecords(){localStorage.setItem(DB_KEY,JSON.stringify(records))}
+function latestByTicker(){
+ const map={};for(const r of records){if(!map[r.ticker]||r.date>map[r.ticker].date)map[r.ticker]=r}return Object.values(map);
 }
+function history(t){return records.filter(r=>r.ticker===t).sort((a,b)=>a.date.localeCompare(b.date))}
 function fmt(n,d=2){return Number(n||0).toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d})}
-function dateFmt(s){return s?s.split("-").reverse().join("/"): "—"}
+function dateFmt(s){return s? s.split("-").reverse().join("/"):"—"}
 function pct(a,b){return b?((a-b)/b)*100:0}
 function sma(a,n){let x=a.slice(-n);return x.length?x.reduce((s,v)=>s+v,0)/x.length:0}
-function rsi(a,n=14){
- if(a.length<n+1)return null;
- let g=0,l=0;
- for(let i=a.length-n;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}
- if(l===0)return 100;
- return 100-100/(1+g/l);
+function rsi(a,n=14){if(a.length<n+1)return null;let gain=0,loss=0;for(let i=a.length-n;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)gain+=d;else loss-=d}if(loss===0)return 100;return 100-100/(1+(gain/n)/(loss/n))}
+function refresh(){
+ const latest=latestByTicker().sort((a,b)=>b.ticker.localeCompare(a.ticker));
+ const dates=records.map(r=>r.date).sort();const newest=dates.at(-1)||"";
+ $("stockCount").textContent=latest.length;$("recordCount").textContent=records.length;$("lastDate").textContent=dateFmt(newest);
+ $("marketVolume").textContent=fmt(latest.filter(r=>r.date===newest).reduce((s,r)=>s+r.volume,0),0);
+ const q=$("searchStock").value.trim().toUpperCase();let list=latest.filter(r=>(r.ticker+" "+r.name).toUpperCase().includes(q));
+ const mode=$("sortMarket").value;list.sort((a,b)=>mode==="volume"?b.volume-a.volume:mode==="ticker"?a.ticker.localeCompare(b.ticker):mode==="change"?dailyChange(b)-dailyChange(a):b.date.localeCompare(a.date));
+ $("marketRows").innerHTML=list.map(r=>{let h=history(r.ticker),p=h.length>1?pct(r.close,h.at(-2).close):0;const sg=signalFor(r.ticker);return `<tr><td><b>${r.ticker}</b><br><small>${esc(r.name)}</small></td><td>${fmt(r.close)}</td><td class="${p>=0?'positive':'negative'}">${p>=0?'+':''}${fmt(p)}%</td><td>${fmt(r.volume,0)}</td><td><span class="signal ${sg.kind}">${sg.label}</span></td><td>${dateFmt(r.date)}</td></tr>`}).join("")||'<tr><td colspan="6">لا توجد بيانات. استورد ملف Excel أولاً.</td></tr>';
+ const sel=$("analysisTicker"),old=sel.value;sel.innerHTML=latest.map(r=>`<option value="${r.ticker}">${r.ticker} — ${esc(r.name)}</option>`).join("");if(latest.some(r=>r.ticker===old))sel.value=old;
+ const csel=$("candleTicker"),cold=csel.value;csel.innerHTML=latest.map(r=>`<option value="${r.ticker}">${r.ticker} — ${esc(r.name)}</option>`).join("");if(latest.some(r=>r.ticker===cold))csel.value=cold;
+ renderAnalysis();renderRadar();renderSignals();renderWatch();renderNewTickers();for(const rr of latest)persistCcsSnapshots(computeCcsForTicker(rr.ticker));renderCandleConfidence();
 }
-function esc(s){
- return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function getCatalog(){
- let extra=[];
- try{extra=JSON.parse(localStorage.getItem(CATALOG_KEY)||"[]")}catch{}
- let map=new Map();
- [...STOCKS,...(Array.isArray(extra)?extra:[])].forEach(x=>{
-  if(Array.isArray(x)&&x[0])map.set(String(x[0]).toUpperCase(),[String(x[0]).toUpperCase(),String(x[1]||x[0])]);
- });
- records.forEach(r=>{if(!map.has(r.ticker))map.set(r.ticker,[r.ticker,r.name||r.ticker])});
- return [...map.values()].sort((a,b)=>a[0].localeCompare(b[0]));
-}
-function getSignal(t){
- let h=history(t),a=h.map(x=>x.close);
- if(h.length<21)return {kind:"watch",label:"🟡 بيانات غير كافية",score:0};
- let last=h.at(-1),rs=rsi(a),s5=sma(a,5),s20=sma(a,20);
- let vols=h.slice(-21,-1).map(x=>x.volume).filter(x=>x>0);
- if(rs===null||!vols.length)return {kind:"watch",label:"🟡 مراقبة",score:0};
- let avg=vols.reduce((x,y)=>x+y,0)/vols.length;
- let ratio=avg?last.volume/avg:0;
- let range=(last.high||last.close)-(last.low||last.close);
- let pos=range>0?(last.close-(last.low||last.close))/range:.5;
- let score=(last.close>s20?2:0)+(last.close>s5?1:0)+(rs>=50&&rs<=68?1:0)+(ratio>=1.2?1:0)+(pos>=.6?1:0);
- if(last.close<s20&&rs<45&&ratio>=1.2)return {kind:"sell",label:"🔴 ضغط بيع",score,rs,ratio};
- if(score>=5&&last.close>s20&&rs<70)return {kind:"buy",label:"🟢 دخول محتمل",score,rs,ratio};
- return {kind:"watch",label:"🟡 مراقبة",score,rs,ratio};
-}
-function whaleInfo(t){
- let h=history(t),last=h.at(-1);
- if(!last)return {label:"لا توجد بيانات",kind:"watch",ratio:0,pos:0,avg:0};
- let prev=h.slice(-21,-1).filter(x=>x.volume>0);
- let avg=prev.length?prev.reduce((s,x)=>s+x.volume,0)/prev.length:0;
- let ratio=avg?last.volume/avg:0;
- let range=(last.high||last.close)-(last.low||last.close);
- let pos=range>0?(last.close-(last.low||last.close))/range:.5;
- let label="نشاط عادي",kind="watch";
- if(ratio>=1.5&&pos>=.7){label="🟢 تجميع محتمل";kind="whaleBuy"}
- else if(ratio>=1.5&&pos<=.3){label="🔴 تصريف محتمل";kind="whaleSell"}
- else if(ratio>=1.5)label="🔵 نشاط تداول استثنائي";
- return {label,kind,ratio,pos,avg};
-}
-function dailyChange(r){
- if(!r)return 0;
- let h=history(r.ticker);
- return h.length>1?pct(h.at(-1).close,h.at(-2).close):0;
+function dailyChange(r){let h=history(r.ticker);return h.length>1?pct(h.at(-1).close,h.at(-2).close):0}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function signalFor(t){
+ const h=history(t),a=h.map(x=>x.close);if(!h.length)return {kind:"watch",label:"🟡 مراقبة",score:0,detail:"لا توجد بيانات كافية."};
+ const last=h.at(-1),prev=h.at(-2),change=prev?pct(last.close,prev.close):0;
+ const rs=rsi(a),s5=sma(a,5),s20=sma(a,20);
+ const priorVol=h.slice(-21,-1).map(x=>x.volume).filter(v=>v>0);
+ const avgVol=priorVol.length?priorVol.reduce((x,y)=>x+y,0)/priorVol.length:0;
+ const ratio=avgVol>0?last.volume/avgVol:0;
+ const range=(last.high||last.close)-(last.low||last.close);
+ const closePos=range>0?(last.close-(last.low||last.close))/range:0.5;
+ const enough=h.length>=21&&rs!==null&&avgVol>0;
+ if(!enough)return {kind:"watch",label:"🟡 مراقبة",score:0,detail:"نحتاج 21 جلسة على الأقل لمقارنة آخر تداول بمتوسط 20 جلسة سابقة.",ratio,rs,s20,s5,change};
+ let score=0;
+ const above20=last.close>s20,above5=last.close>s5;
+ if(above20)score+=2;if(above5)score++;
+ if(rs>=50&&rs<=68)score++;
+ if(ratio>=1.2)score++;
+ if(closePos>=0.60)score++;
+ const selling=last.close<s20&&rs<45&&(ratio>=1.2||change<0)&&closePos<=0.45;
+ const strongWeak=last.close<s20&&rs<30;
+ if(selling||strongWeak)return {kind:"sell",label:"🔴 ضغط بيع",score,detail:`السعر دون SMA20، وRSI ${fmt(rs)}، مع ${ratio>=1.2?"ارتفاع في التداول":"ضعف في الزخم"}.`,ratio,rs,s20,s5,change};
+ if(above20&&score>=5&&rs<70)return {kind:"buy",label:"🟢 دخول محتمل",score,detail:"الاتجاه فوق SMA20 مع توافق جيد بين الزخم وحجم التداول وموقع الإغلاق.",ratio,rs,s20,s5,change};
+ return {kind:"watch",label:"🟡 مراقبة وانتظار",score,detail:`الشروط غير مكتملة. ${!above20?"السعر دون SMA20. ":""}${rs>70?"RSI مرتفع نسبياً. ":""}${ratio<1.2?"حجم التداول لم يتجاوز 1.2 من متوسطه. ":""}`,ratio,rs,s20,s5,change};
 }
 function renderSignals(){
- $("signalRows").innerHTML=latestRecords().map(r=>{
-  let s=getSignal(r.ticker);
-  return `<tr><td>${esc(r.ticker)}</td><td>${fmt(r.close)}</td><td>${s.rs==null?"—":fmt(s.rs)}</td><td>${s.ratio?fmt(s.ratio)+"×":"—"}</td><td>${s.score}/6</td><td><span class="signal ${s.kind}">${s.label}</span></td></tr>`;
- }).join("")||"<tr><td colspan='6'>لا توجد بيانات.</td></tr>";
-}
-function renderWhales(){
- $("whaleRows").innerHTML=latestRecords().map(r=>{
-  let w=whaleInfo(r.ticker);
-  return `<tr><td>${esc(r.ticker)}</td><td>${fmt(r.volume,0)}</td><td>${fmt(w.avg,0)}</td><td>${w.ratio?fmt(w.ratio)+"×":"—"}</td><td>${fmt(w.pos*100,0)}%</td><td><span class="signal ${w.kind}">${w.label}</span></td></tr>`;
- }).join("")||"<tr><td colspan='6'>لا توجد بيانات.</td></tr>";
-}
-function candlePattern(h){
- if(h.length<2)return "بيانات غير كافية";
- let a=h.at(-1),b=h.at(-2);
- let body=Math.abs(a.close-a.open);
- let range=(a.high||a.close)-(a.low||a.close);
- let upper=(a.high||a.close)-Math.max(a.open,a.close);
- let lower=Math.min(a.open,a.close)-(a.low||a.close);
- if(range<=0)return "لا يوجد نموذج واضح";
- if(body/range<.1)return "Doji: تردد بين المشترين والبائعين";
- if(lower>body*2&&upper<body)return "Hammer محتمل";
- if(upper>body*2&&lower<body)return "Shooting Star محتمل";
- if(a.close>a.open&&b.close<b.open&&a.close>=b.open&&a.open<=b.close)return "Bullish Engulfing محتمل";
- if(a.close<a.open&&b.close>b.open&&a.open>=b.close&&a.close<=b.open)return "Bearish Engulfing محتمل";
- return a.close>a.open?"شمعة صاعدة":"شمعة هابطة";
-}
-function drawCandles(h){
- let c=$("candleChart"),ctx=c.getContext("2d");
- let w=Math.max(c.clientWidth,300);
- c.width=w;c.height=340;ctx.clearRect(0,0,w,340);
- if(!h.length)return;
- let min=Math.min(...h.map(x=>x.low||x.close));
- let max=Math.max(...h.map(x=>x.high||x.close));
- if(max===min)max=min+1;
- let pad=25,plotH=270,y=v=>pad+(max-v)/(max-min)*plotH;
- let step=(w-2*pad)/h.length;
- h.forEach((r,i)=>{
-  let x=pad+i*step+step/2,up=r.close>=r.open;
-  let color=up?"#20c997":"#ff6b6b";
-  ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=1.5;
-  ctx.beginPath();ctx.moveTo(x,y(r.high||r.close));ctx.lineTo(x,y(r.low||r.close));ctx.stroke();
-  let top=y(Math.max(r.open,r.close)),bottom=y(Math.min(r.open,r.close));
-  ctx.fillRect(x-step*.28,top,step*.56,Math.max(2,bottom-top));
- });
- ctx.fillStyle="#9bb1c1";ctx.font="12px Arial";
- ctx.fillText(fmt(max),5,15);ctx.fillText(fmt(min),5,330);
+ const rows=latestByTicker().map(r=>{const h=history(r.ticker),sig=signalFor(r.ticker),rs=sig.rs===null||sig.rs===undefined?"—":fmt(sig.rs),ratio=sig.ratio?fmt(sig.ratio,2)+"×":"—",change=sig.change===undefined?0:sig.change;return `<tr><td><b>${r.ticker}</b><br><small>${esc(r.name)}</small></td><td>${fmt(r.close)}</td><td class="${change>=0?"positive":"negative"}">${change>=0?"+":""}${fmt(change)}%</td><td>${rs}</td><td>${ratio}</td><td>${sig.score}/6</td><td><span class="signal ${sig.kind}">${sig.label}</span><br><small>${esc(sig.detail)}</small></td></tr>`}).join("");
+ $("signalRows").innerHTML=rows||'<tr><td colspan="7">لا توجد بيانات. استورد ملفات الأسهم أولاً.</td></tr>';
 }
 function renderAnalysis(){
- let t=$("analysisTicker").value,h=history(t);
- if(!h.length){
-  $("analysisKpis").innerHTML="";
-  $("analysisSignal").textContent="لا توجد بيانات تاريخية لهذا السهم. استورد ملفه.";
-  $("candleInfo").textContent="لا توجد شموع لرسمها.";
-  drawCandles([]);return;
- }
- let a=h.map(x=>x.close),last=h.at(-1),prev=h.at(-2);
- let rs=rsi(a),s5=sma(a,5),s20=sma(a,20);
- let sup=Math.min(...h.slice(-20).map(x=>x.low||x.close));
- let res=Math.max(...h.slice(-20).map(x=>x.high||x.close));
- let sig=getSignal(t),wh=whaleInfo(t);
- let cells=[["آخر سعر",fmt(last.close)+" MAD"],["التغير",prev?fmt(pct(last.close,prev.close))+"%":"—"],["RSI 14",rs===null?"غير متاح":fmt(rs)],["SMA 5",fmt(s5)],["SMA 20",fmt(s20)],["الدعم التقريبي",fmt(sup)],["المقاومة التقريبية",fmt(res)]];
- $("analysisKpis").innerHTML=cells.map(x=>`<div class="card"><div class="label">${x[0]}</div><div class="value">${x[1]}</div></div>`).join("");
- $("analysisSignal").innerHTML=`<b>${sig.label}</b><br>النقاط: ${sig.score}/6<br>${wh.label} · مضاعف التداول: ${fmt(wh.ratio)}×`;
- $("candleInfo").innerHTML=`آخر جلسة: ${dateFmt(last.date)}<br>نموذج الشمعة: <b>${candlePattern(h)}</b><br>الدعم: ${fmt(sup)} · المقاومة: ${fmt(res)}<br><small>النماذج احتمالية ولا تكفي وحدها لاتخاذ قرار.</small>`;
- drawCandles(h.slice(-70));
+ const t=$("analysisTicker").value,h=history(t),a=h.map(x=>x.close);if(!h.length){$("analysisKpis").innerHTML="";return}
+ const last=h.at(-1),prev=h.at(-2),change=prev?pct(last.close,prev.close):0,rs=rsi(a),s5=sma(a,5),s20=sma(a,20),avgVol=sma(h.map(x=>x.volume),20),sup=Math.min(...h.slice(-20).map(x=>x.low||x.close)),res=Math.max(...h.slice(-20).map(x=>x.high||x.close));
+ const cells=[["آخر سعر",fmt(last.close)+" MAD"],["التغير اليومي",(change>=0?"+":"")+fmt(change)+"%"],["RSI 14",rs===null?"بيانات غير كافية":fmt(rs)],["SMA 5",fmt(s5)],["SMA 20",fmt(s20)],["متوسط التداول",fmt(avgVol,0)+" MAD"]];
+ $("analysisKpis").innerHTML=cells.map(c=>`<div class="card"><div class="label">${c[0]}</div><div class="value">${c[1]}</div></div>`).join("");
+ const sig=signalFor(t);$("analysisSignal").innerHTML=`<span class="signal ${sig.kind}">${sig.label}</span> <b>قوة الشروط: ${sig.score}/6</b><br>${esc(sig.detail)}<br><small>مضاعف التداول: ${sig.ratio?fmt(sig.ratio,2)+"×":"غير متاح"} · لا تظهر إشارة دخول إلا عند توافر 21 جلسة على الأقل.</small>`;
+ const trend=last.close>s20?"السعر فوق متوسط 20 جلسة": "السعر تحت متوسط 20 جلسة";
+ const nearSupport=last.close>0 && Math.abs(last.close-sup)/last.close<=0.02;
+ const nearResistance=last.close>0 && Math.abs(res-last.close)/last.close<=0.02;
+ const alert=nearResistance?" ⚠️ السعر قريب من المقاومة التقديرية.":nearSupport?" ⚠️ السعر قريب من الدعم التقديري.":"";
+ $("analysisText").innerHTML=`آخر جلسة: <b>${dateFmt(last.date)}</b> · دعم تقريبي: <b>${fmt(sup)}</b> · مقاومة تقريبية: <b>${fmt(res)}</b><br>${trend}. ${rs===null?"نحتاج جلسات أكثر لحساب RSI.":rs>70?"RSI مرتفع وقد يشير إلى تشبع شرائي.":rs<30?"RSI منخفض وقد يشير إلى تشبع بيعي.":"RSI في المنطقة الوسطى."}${alert}<br><small>الدعم والمقاومة هنا أدنى وأعلى نطاق آخر 20 جلسة، وليسا ضماناً للسعر. القرب محسوب ضمن 2% من المستوى.</small>`;
+ drawChart(a);
 }
-function getPortfolio(){
- try{let x=JSON.parse(localStorage.getItem(PORT_KEY)||"[]");return Array.isArray(x)?x:[]}catch{return []}
+function drawChart(a){const c=$("priceChart"),ctx=c.getContext("2d"),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);if(!a.length)return;let min=Math.min(...a),max=Math.max(...a);if(max===min)max=min+1;ctx.strokeStyle="#20c997";ctx.lineWidth=3;ctx.beginPath();a.forEach((v,i)=>{let x=20+i*(w-40)/Math.max(1,a.length-1),y=h-20-(v-min)/(max-min)*(h-40);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.fillStyle="#9bb1c1";ctx.font="14px Arial";ctx.fillText(fmt(max),8,16);ctx.fillText(fmt(min),8,h-5)}
+function renderRadar(){
+ const latest=latestByTicker();
+ $("radarRows").innerHTML=latest.map(r=>{
+  const h=history(r.ticker),prev=h.slice(-21,-1);
+  const avg=prev.length?prev.reduce((s,x)=>s+x.volume,0)/prev.length:0;
+  const ratio=avg?r.volume/avg:0;
+  const range=(r.high||r.close)-(r.low||r.close);
+  const closePos=range>0?((r.close-(r.low||r.close))/range):0.5;
+  let pressure="متوازن / غير واضح", cls="warning";
+  if(closePos>=0.70){pressure="ميل شرائي تقديري";cls="positive"}
+  else if(closePos<=0.30){pressure="ميل بيعي تقديري";cls="negative"}
+  let signal=ratio>=2?"نشاط استثنائي":ratio>=1.5?"سيولة مرتفعة":ratio>=1.2?"نشاط ملحوظ":ratio>0?"عادي":"غير متاح";
+  if(ratio>=1.5 && closePos>=0.70) pressure="تجميع محتمل (تقديري)";
+  if(ratio>=1.5 && closePos<=0.30) pressure="تصريف محتمل (تقديري)";
+  const badge=ratio>=1.5?`<b class="positive">${signal}</b>`:signal;
+  return `<tr><td><b>${r.ticker}</b><br><small>${esc(r.name)}</small></td><td>${fmt(r.volume,0)}</td><td>${avg?fmt(avg,0):"—"}</td><td>${avg?fmt(ratio,2)+"×":"—"}</td><td>${fmt(closePos*100,0)}%</td><td class="${cls}">${badge}<br><small>${pressure}</small></td></tr>`;
+ }).join("")||'<tr><td colspan="6">لا توجد بيانات.</td></tr>';
 }
-function savePortfolio(x){localStorage.setItem(PORT_KEY,JSON.stringify(x))}
-function renderPortfolio(){
- let p=getPortfolio(),invested=0,current=0;
- let html=p.map((x,i)=>{
-  let r=latestRecords().find(z=>z.ticker===x.ticker),price=r?r.close:0;
-  let cost=x.qty*x.price,val=x.qty*price,profit=val-cost;
-  invested+=cost;current+=val;
-  return `<tr><td>${esc(x.ticker)}</td><td>${fmt(x.qty,0)}</td><td>${fmt(x.price)}</td><td>${r?fmt(price):"—"}</td><td>${r?fmt(val):"—"}</td><td class="${profit>=0?"positive":"negative"}">${r?fmt(profit):"—"}</td><td><button class="danger" onclick="deletePortfolio(${i})">حذف</button></td></tr>`;
- }).join("");
- let profit=current-invested;
- $("portfolioRows").innerHTML=html||"<tr><td colspan='7'>المحفظة فارغة.</td></tr>";
- $("invested").textContent=fmt(invested,0);
- $("currentValue").textContent=fmt(current,0);
- $("totalProfit").textContent=fmt(profit,0);
- $("totalProfitPct").textContent=fmt(invested?profit/invested*100:0)+"%";
- $("totalProfit").className="value "+(profit>=0?"positive":"negative");
+// Candle Confidence Score (CCS) v1.0 — descriptive historical scoring only.
+function getCcsHistory(){try{const x=JSON.parse(localStorage.getItem(CCS_HISTORY_KEY)||"[]");return Array.isArray(x)?x:[]}catch{return []}}
+function saveCcsHistory(x){localStorage.setItem(CCS_HISTORY_KEY,JSON.stringify(x.slice(-3000)))}
+function ccsBand(score){return score>=80?{label:"ثقة مرتفعة",cls:"positive"}:score>=65?{label:"ثقة جيدة",cls:"positive"}:score>=45?{label:"ثقة متوسطة",cls:"warning"}:{label:"ثقة ضعيفة",cls:"negative"}}
+function candleShape(c){
+ const o=c.open,cl=c.close,h=c.high,l=c.low;
+ if(!(o>0&&cl>0&&h>=Math.max(o,cl)&&l<=Math.min(o,cl)&&h>l))return null;
+ const range=h-l,body=Math.abs(cl-o),upper=h-Math.max(o,cl),lower=Math.min(o,cl)-l;
+ return {range,body,upper,lower,bodyRatio:body/range,upperRatio:upper/range,lowerRatio:lower/range,bull:cl>o,bear:cl<o};
 }
-function deletePortfolio(i){
- let p=getPortfolio();p.splice(i,1);savePortfolio(p);renderPortfolio();
+function detectCandlePattern(h,i){
+ const c=h[i],s=candleShape(c);if(!s)return null;
+ const prev=i>0?h[i-1]:null,ps=prev?candleShape(prev):null;
+ const prior=h.slice(Math.max(0,i-5),i).map(x=>x.close);
+ const trend=prior.length>=4?(prior.at(-1)-prior[0])/prior[0]*100:null;
+ let pattern="",direction=0,shape=0,why="";
+ if(s.bodyRatio<=0.10){pattern="دوجي (Doji)";direction=0;shape=s.bodyRatio<=0.05?22:19;why="جسم صغير يعكس تردداً؛ يحتاج اختراقاً لاحقاً لتحديد الاتجاه."}
+ else if(s.lower>=2*s.body&&s.upper<=0.35*s.range&&s.bodyRatio<=0.42&&s.lowerRatio>=0.45){pattern="مطرقة (Hammer)";direction=1;shape=Math.min(30,24+Math.round((s.lowerRatio-0.45)*12));why="ظل سفلي طويل وجسم صغير نسبياً."}
+ else if(s.upper>=2*s.body&&s.lower<=0.35*s.range&&s.bodyRatio<=0.42&&s.upperRatio>=0.45){pattern="نجمة ساقطة (Shooting Star)";direction=-1;shape=Math.min(30,24+Math.round((s.upperRatio-0.45)*12));why="ظل علوي طويل وجسم صغير نسبياً."}
+ else if(prev&&ps&&ps.bear&&s.bull&&c.close>=prev.open&&c.open<=prev.close){pattern="ابتلاع صعودي (Bullish Engulfing)";direction=1;shape=27;why="الجسم الصاعد الحالي يبتلع الجسم الهابط السابق."}
+ else if(prev&&ps&&ps.bull&&s.bear&&c.open>=prev.close&&c.close<=prev.open){pattern="ابتلاع هبوطي (Bearish Engulfing)";direction=-1;shape=27;why="الجسم الهابط الحالي يبتلع الجسم الصاعد السابق."}
+ else if(i>=2){const a=candleShape(h[i-2]),b=candleShape(h[i-1]);if(a&&b&&a.bear&&a.bodyRatio>=0.45&&b.bodyRatio<=0.25&&s.bull&&c.close>(h[i-2].open+h[i-2].close)/2){pattern="نجمة الصباح (Morning Star)";direction=1;shape=26;why="ثلاث جلسات: هبوط قوي ثم تردد ثم إغلاق صاعد يتجاوز منتصف الشمعة الأولى."}else if(a&&b&&a.bull&&a.bodyRatio>=0.45&&b.bodyRatio<=0.25&&s.bear&&c.close<(h[i-2].open+h[i-2].close)/2){pattern="نجمة المساء (Evening Star)";direction=-1;shape=26;why="ثلاث جلسات: صعود قوي ثم تردد ثم إغلاق هابط دون منتصف الشمعة الأولى."}}
+ if(!pattern)return null;
+ return {pattern,direction,shape,trend,why};
 }
-$("addPortfolio").onclick=()=>{
- let ticker=$("portTicker").value.trim().toUpperCase();
- let qty=num($("portQty").value),price=num($("portPrice").value);
- if(!ticker||qty<=0||price<=0){alert("أدخل رمز السهم والكمية ومتوسط الشراء.");return}
- let p=getPortfolio(),i=p.findIndex(x=>x.ticker===ticker);
- if(i>=0)p[i]={ticker,qty,price};else p.push({ticker,qty,price});
- savePortfolio(p);
- $("portTicker").value="";$("portQty").value="";$("portPrice").value="";
- renderPortfolio();
-};
-function getWatch(){
- try{let x=JSON.parse(localStorage.getItem(WATCH_KEY)||"[]");return Array.isArray(x)?x:[]}catch{return []}
+function ccsVolumeMetric(r){return r.shares>0?r.shares:(r.volume>0?r.volume:0)}
+function ccsVolumePoints(h,i){const vals=h.slice(Math.max(0,i-20),i).map(ccsVolumeMetric).filter(v=>Number.isFinite(v)&&v>0);const current=ccsVolumeMetric(h[i]);if(vals.length<20||!(current>0))return {ok:false,points:0,ratio:null,detail:"يلزم حجم صالح للنموذج و20 جلسة سابقة"};const avg=vals.reduce((a,b)=>a+b,0)/vals.length,ratio=current/avg;const points=ratio<0.7?5:ratio<1?10:ratio<1.5?15:ratio<2?20:25;return {ok:true,points,ratio,avg,detail:`${ratio.toFixed(2)}× من متوسط 20 جلسة`,basis:h[i].shares>0?"عدد الأسهم المتداولة":"قيمة التداول MAD"}}
+function ccsContextPoints(p){if(p.trend===null)return {ok:false,points:0,detail:"تاريخ سابق غير كافٍ"};const t=p.trend;if(p.direction===1){const pts=t<=-2?25:t<=-1?23:t<=-0.3?20:t<0.5?15:t<1.5?8:3;return {ok:true,points:pts,detail:`اتجاه سابق ${t.toFixed(2)}%`}}if(p.direction===-1){const pts=t>=2?25:t>=1?23:t>=0.3?20:t>-0.5?15:t>-1.5?8:3;return {ok:true,points:pts,detail:`اتجاه سابق ${t.toFixed(2)}%`}}const pts=Math.abs(t)>=2?18:Math.abs(t)>=0.8?14:8;return {ok:true,points:pts,detail:`سياق متغير ${t.toFixed(2)}%`}}
+function ccsConfirm(h,i,direction){if(!direction)return {points:0,count:0,label:"غير اتجاهي؛ ينتظر اختراقاً"};let count=0;for(let k=1;k<=3;k++){if(i+k>=h.length)break;const a=h[i+k-1].close,b=h[i+k].close;if((direction===1&&b>a)||(direction===-1&&b<a))count++;else break;}return {points:count===0?0:count===1?10:count===2?15:20,count,label:count===0?(i+1>=h.length?"بانتظار جلسة تأكيد":"لم يتأكد بعد"):count+" جلسة/جلسات متوافقة"}}
+function computeCcsForTicker(t){const h=history(t),out=[];for(let i=0;i<h.length;i++){const p=detectCandlePattern(h,i);if(!p)continue;const vol=ccsVolumePoints(h,i),ctx=ccsContextPoints(p);const enoughShape=!!candleShape(h[i])&&i>=5;const confirm=ccsConfirm(h,i,p.direction);const complete=enoughShape&&vol.ok&&ctx.ok;const score=complete?p.shape+vol.points+ctx.points+confirm.points:null;out.push({ticker:t,date:h[i].date,pattern:p.pattern,direction:p.direction,shapePoints:p.shape,volumePoints:vol.points,volumeRatio:vol.ratio,contextPoints:ctx.points,context:ctx.detail,volumeBasis:vol.basis||"غير متاح",confirmationPoints:confirm.points,confirmationCount:confirm.count,confirmation:confirm.label,score,band:score===null?"بيانات غير كافية":ccsBand(score).label,why:p.why,availableAfter:Math.min(3,Math.max(0,h.length-1-i))});}return out;}
+function persistCcsSnapshots(items){const old=getCcsHistory(),map=new Map(old.map(x=>[x.ticker+"|"+x.date+"|"+x.pattern,x]));for(const x of items)map.set(x.ticker+"|"+x.date+"|"+x.pattern,{...x,updatedAt:new Date().toISOString()});saveCcsHistory([...map.values()].sort((a,b)=>(a.date||"").localeCompare(b.date||"")));}
+function renderCandleConfidence(){const t=$("candleTicker")?.value;if(!$("candleConfidenceCard"))return;if(!t){$("candleConfidenceCard").textContent="لا توجد أسهم لعرضها. استورد بيانات تاريخية أولاً.";$("candleHistoryRows").innerHTML="";return;}const h=history(t);const items=computeCcsForTicker(t);persistCcsSnapshots(items);const latest=items.at(-1);if(!h.length){$("candleConfidenceCard").textContent="لا توجد بيانات لهذا السهم.";return;}if(!latest){$("candleConfidenceCard").innerHTML="لم يُكتشف نموذج واضح ضمن الأنماط المدعومة في السجلات الحالية. تأكد من توفر Open وHigh وLow وClose.";}else if(latest.score===null){$("candleConfidenceCard").innerHTML=`<b>${esc(latest.pattern)}</b> · ${dateFmt(latest.date)}<br><b class="warning">بيانات غير كافية لاحتساب الدرجة</b><br><small>${esc(latest.why)} · ${esc(latest.band)}</small>`;}else{const b=ccsBand(latest.score);const rows=[['شكل النموذج',latest.shapePoints,30],['حجم التداول',latest.volumePoints,25],['السياق السابق',latest.contextPoints,25],['تأكيد الجلسات',latest.confirmationPoints,20]];$("candleConfidenceCard").innerHTML=`<div class="row" style="align-items:center"><div style="flex:0 0 120px"><div class="ccs-score ${b.cls}">${latest.score}<small>/100</small></div><b class="${b.cls}">${b.label}</b></div><div style="flex:1;min-width:180px"><b>${esc(latest.pattern)}</b><br><small>${dateFmt(latest.date)} · ${latest.direction===1?'نموذج ذو ميل صعودي':latest.direction===-1?'نموذج ذو ميل هبوطي':'نموذج محايد'}</small><br><small>${esc(latest.why)}</small><br><small>مقياس التداول (${latest.volumeBasis||"غير محدد"}): ${latest.volumeRatio.toFixed(2)}× المتوسط · التأكيد: ${esc(latest.confirmation)}</small></div></div><div class="ccs-grid">${rows.map(x=>`<div class="ccs-part"><small>${x[0]}</small><b>${x[1]}/${x[2]}</b><div class="ccs-meter"><span style="width:${x[1]/x[2]*100}%"></span></div></div>`).join('')}</div><small>الدرجة وصف تاريخي وليست احتمال نجاح أو توصية.</small>`;}
+ const saved=getCcsHistory().filter(x=>x.ticker===t).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);$("candleHistoryRows").innerHTML=saved.map(x=>{const band=x.score===null?{label:"بيانات غير كافية",cls:"warning"}:ccsBand(x.score);return `<tr><td>${dateFmt(x.date)}</td><td>${esc(x.pattern)}</td><td>${x.direction===1?'ميل صعودي':x.direction===-1?'ميل هبوطي':'محايد'}</td><td>${x.volumeRatio===null||x.volumeRatio===undefined?'—':x.volumeRatio.toFixed(2)+'×'}</td><td>${esc(x.context||'—')}</td><td>${esc(x.confirmation||'—')}</td><td>${x.score===null?'—':x.score+'/100'}</td><td class="${band.cls}">${band.label}</td></tr>`}).join('')||'<tr><td colspan="8">لم يتم اكتشاف نماذج مدعومة في البيانات الحالية.</td></tr>';
 }
-function renderWatch(){
- $("watchRows").innerHTML=getWatch().map((x,i)=>`<div class="card" style="margin-top:8px"><b>${esc(x.ticker)}</b> — ${esc(x.note||"")} <button class="danger" onclick="removeWatch(${i})">حذف</button></div>`).join("")||"<p>قائمة المراقبة فارغة.</p>";
-}
-function removeWatch(i){
- let w=getWatch();w.splice(i,1);localStorage.setItem(WATCH_KEY,JSON.stringify(w));renderWatch();
-}
-$("addWatch").onclick=()=>{
- let ticker=$("watchTicker").value.trim().toUpperCase();
- if(!ticker)return;
- let w=getWatch();
- if(!w.some(x=>x.ticker===ticker))w.push({ticker,note:$("watchNote").value.trim()});
- localStorage.setItem(WATCH_KEY,JSON.stringify(w));
- $("watchTicker").value="";$("watchNote").value="";
- renderWatch();
-};
-
-function refresh(){
- let catalog=getCatalog(),latest=latestRecords();
- $("stockCount").textContent=catalog.length;
- $("dataStockCount").textContent=latest.length;
- $("recordCount").textContent=records.length;
- let dates=records.map(x=>x.date).sort();
- $("lastDate").textContent=dateFmt(dates.at(-1));
- let q=$("searchStock").value.trim().toUpperCase();
- let list=catalog.filter(x=>(x[0]+" "+x[1]).toUpperCase().includes(q));
- let mode=$("sortMarket").value;
- list.sort((a,b)=>{
-  let ra=latest.find(x=>x.ticker===a[0]),rb=latest.find(x=>x.ticker===b[0]);
-  if(mode==="volume")return (rb?.volume||0)-(ra?.volume||0);
-  if(mode==="change")return dailyChange(rb)-dailyChange(ra);
-  return a[0].localeCompare(b[0]);
- });
- $("marketRows").innerHTML=list.map(x=>{
-  let r=latest.find(z=>z.ticker===x[0]),wh=whaleInfo(x[0]);
-  return `<tr><td><b>${esc(x[0])}</b><br><small>${esc(x[1])}</small></td><td>${r?fmt(r.close):"—"}</td><td>${r?fmt(dailyChange(r))+"%":"—"}</td><td>${r?fmt(r.volume,0):"—"}</td><td><span class="signal ${wh.kind}">${wh.label}</span></td><td>${r?dateFmt(r.date):"لا توجد بيانات"}</td></tr>`;
- }).join("");
- let old=$("analysisTicker").value;
- $("analysisTicker").innerHTML=catalog.map(x=>`<option value="${esc(x[0])}">${esc(x[0])} — ${esc(x[1])}</option>`).join("");
- if(catalog.some(x=>x[0]===old))$("analysisTicker").value=old;
- renderSignals();renderWhales();renderAnalysis();renderWatch();renderPortfolio();
- if(storageWarning)$("importStatus").textContent=storageWarning;
-}
-
-/* استيراد CSV */
-function splitCSV(text,delimiter){
- let rows=[],row=[],field="",quoted=false;
- for(let i=0;i<text.length;i++){
-  let c=text[i];
-  if(c==='"'){
-   if(quoted&&text[i+1]==='"'){field+='"';i++}
-   else quoted=!quoted;
-  }else if(c===delimiter&&!quoted){row.push(field);field=""}
-  else if((c==="\n"||c==="\r")&&!quoted){
-   if(c==="\r"&&text[i+1]==="\n")i++;
-   row.push(field);if(row.some(x=>String(x).trim()))rows.push(row);
-   row=[];field="";
-  }else field+=c;
- }
- row.push(field);if(row.some(x=>String(x).trim()))rows.push(row);
- return rows;
-}
-function detectDelimiter(line){
- let best=",",score=0;
- [",",";","\t","|"].forEach(d=>{let n=splitCSV(line,d)[0]?.length||0;if(n>score){score=n;best=d}});
- return best;
-}
-function findHeader(rows){
- for(let i=0;i<Math.min(rows.length,20);i++){
-  let h=rows[i].map(norm);
-  if(h.some(x=>["ticker","code","symbole","symbol"].includes(x))&&
-     h.some(x=>["session","seance","date"].includes(x))&&
-     h.some(x=>["lastprice","derniercours","close","closing"].includes(x)))return i;
- }
- return -1;
-}
-function csvRows(text){
- text=text.replace(/^\uFEFF/,"");
- let first=text.split(/\r?\n/).find(x=>x.trim())||"";
- let rows=splitCSV(text,detectDelimiter(first)),hi=findHeader(rows);
- if(hi<0)throw Error("لم يتم العثور على عناوين الأعمدة");
- let headers=rows[hi].map(x=>String(x).trim());
- return rows.slice(hi+1).map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??""])));
-}
-function rowRecord(row){
- let keys=Object.keys(row);
- let get=aliases=>{
-  let k=keys.find(x=>aliases.map(norm).includes(norm(x)));
-  return k?row[k]:"";
- };
- return normalizeRecord({
-  ticker:get(["Ticker","Code","Symbole","Symbol"]),
-  name:get(["Instrument","Name","Valeur","Company"]),
-  date:get(["Session","Séance","Seance","Date"]),
-  open:get(["Opening","Open","Ouverture"]),
-  close:get(["Last Price","LastPrice","Dernier Cours","Close","Closing"]),
-  high:get(["High","Plus Haut"]),low:get(["Low","Plus Bas"]),
-  volume:get(["Volume (MAD)","Volume MAD","Volume","Trading Value"]),
-  shares:get(["Traded Shares","Shares","Titres Échangés"]),
-  trades:get(["Number of Trades","Trades","Nb Transactions"])
- });
-}
+function getWatch(){try{return JSON.parse(localStorage.getItem(WATCH_KEY)||"[]")}catch{return []}}
+function renderWatch(){let w=getWatch();$("watchRows").innerHTML=w.map((x,i)=>`<div class="card" style="margin-top:8px"><b>${esc(x.ticker)}</b> — ${esc(x.note||"")} <button class="danger" onclick="removeWatch(${i})">حذف</button></div>`).join("")||'<p class="muted">قائمة المراقبة فارغة.</p>'}
+function removeWatch(i){let w=getWatch();w.splice(i,1);localStorage.setItem(WATCH_KEY,JSON.stringify(w));renderWatch()}
+$("addWatch").onclick=()=>{let ticker=$("watchTicker").value.trim().toUpperCase();if(!ticker)return;let w=getWatch();if(!w.some(x=>x.ticker===ticker))w.push({ticker,note:$("watchNote").value.trim()});localStorage.setItem(WATCH_KEY,JSON.stringify(w));$("watchTicker").value="";$("watchNote").value="";renderWatch()};
+function getNewTickers(){try{return JSON.parse(localStorage.getItem(NEW_TICKERS_KEY)||"[]")}catch{return []}}
+function saveNewTickers(a){localStorage.setItem(NEW_TICKERS_KEY,JSON.stringify(a))}
+function registerNewTicker(ticker,name,firstDate="") {ticker=String(ticker||"").trim().toUpperCase();if(!ticker)return false;let a=getNewTickers();if(!a.some(x=>x.ticker===ticker))a.push({ticker,name:String(name||ticker).trim(),firstDate,addedAt:new Date().toISOString()});saveNewTickers(a);return true}
+function renderNewTickers(){const known=getNewTickers();const current=latestByTicker();const rows=known.map(x=>{const r=current.find(y=>y.ticker===x.ticker);const first=history(x.ticker)[0]?.date||x.firstDate||"";return `<div class="card" style="margin-top:8px"><b>${esc(x.ticker)}</b> — ${esc(r?.name||x.name||"")}<br><small>أول تاريخ متوفر: ${dateFmt(first)||"غير متوفر"} · ${r?"بيانات تداول موجودة":"لم تصل بيانات تداول بعد"}</small><br><button onclick="addTickerToWatch('${esc(x.ticker)}')">إضافة إلى قائمتي</button></div>`}).join("");$("newTickerRows").innerHTML=rows||'<p class="muted">لم يتم تسجيل أسهم جديدة بعد. عند استيراد ملف يحتوي على رمز غير موجود سابقاً سيظهر هنا.</p>'}
+function addTickerToWatch(t){let a=getWatch();if(!a.some(x=>x.ticker===t))a.push({ticker:t,note:"سهم جديد"});localStorage.setItem(WATCH_KEY,JSON.stringify(a));renderWatch();$("newTickerStatus").textContent="تمت إضافة "+t+" إلى قائمة المراقبة."}
+function openOfficialRefresh(){window.open("https://www.casablanca-bourse.com/en/market-data/Cours","_blank","noopener");$("importStatus").textContent="افتح صفحة الأسعار الرسمية، نزّل ملف CSV/Excel الأحدث، ثم ارجع إلى تبويب الاستيراد وارفع الملف. لا يمكن للنسخة الحالية قراءة بيانات البورصة تلقائياً من المتصفح بسبب قيود الوصول/CORS؛ لذلك هذا الزر يفتح المصدر الرسمي ولا يدّعي تحديث الأسعار بنفسه.";document.querySelectorAll(".tab,.section").forEach(x=>x.classList.remove("active"));document.querySelector('[data-tab="import"]').classList.add("active");$("import").classList.add("active")}
+function headerIndex(headers,aliases){const wanted=aliases.map(norm);return headers.findIndex(h=>wanted.includes(norm(h)))}
+function splitCSV(text,delimiter){let rows=[],row=[],field="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){field+='"';i++}else quoted=!quoted}else if(c===delimiter&&!quoted){row.push(field);field=""}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&text[i+1]==="\n")i++;row.push(field);if(row.some(x=>String(x).trim()!==""))rows.push(row);row=[];field=""}else field+=c}row.push(field);if(row.some(x=>String(x).trim()!==""))rows.push(row);return rows}
+function detectDelimiter(line){let best=",",score=-1;for(const d of [",",";","\t","|"]){let n=splitCSV(line,d)[0]?.length||0;if(n>score){score=n;best=d}}return best}
+function findHeaderRow(rows){const aliases=["Ticker","Code","Symbole","Session","Séance","Seance","Date","Last Price","Dernier Cours","Close"];for(let i=0;i<Math.min(rows.length,20);i++){const h=rows[i].map(x=>String(x).replace(/^\uFEFF/,"").trim());if(headerIndex(h,["Ticker","Code","Symbole"])>=0&&headerIndex(h,["Session","Séance","Seance","Date"])>=0&&headerIndex(h,["Last Price","Dernier Cours","Close"])>=0)return i}return -1}
+function rowsFromCSV(text){text=text.replace(/^\uFEFF/,"").replace(/^\u0000+/,"");const first=text.split(/\r?\n/).find(x=>x.trim())||"";const d=detectDelimiter(first),rows=splitCSV(text,d),hi=findHeaderRow(rows);if(hi<0)throw new Error("لم يتم العثور على عناوين الأعمدة");const headers=rows[hi].map(x=>String(x).trim().replace(/^\uFEFF/,""));return rows.slice(hi+1).filter(r=>r.some(x=>String(x).trim())).map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??""])))}
+function rowsFromSheet(sheet){const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:"",raw:true});const hi=findHeaderRow(matrix);if(hi<0)return [];const headers=matrix[hi].map(x=>String(x).trim());return matrix.slice(hi+1).filter(r=>r.some(x=>String(x).trim()!=="")).map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??""])))}
+function recordFromRow(row){const keys=Object.keys(row),get=aliases=>{let i=headerIndex(keys,aliases);return i<0?"":row[keys[i]]};return normalizeStored({ticker:get(["Ticker","Code","Symbole","Symbol"]),name:get(["Instrument","Name","Valeur","Company"]),date:get(["Séance","Seance","Session","Date","Session Date"]),open:get(["Ouverture","Opening","Open"]),close:get(["Dernier Cours","DernierCours","Last Price","LastPrice","Close","Closing"]),high:get(["Plus Haut","High"]),low:get(["Plus Bas","Low"]),volume:get(["Volume (MAD)","Volume MAD","Volume","Trading Value","Volume Traded (MAD)"]),shares:get(["Titres Échangés","Titres Echanges","Traded Shares","Shares"]),trades:get(["Nb Transactions","Number of Trades","Trades"]),cap:get(["Capitalisation","Market Capitalization","Market Cap"])});}
 async function importFiles(){
- let files=[...$("excelFiles").files];
- if(!files.length){$("importStatus").textContent="اختر ملفاً أولاً.";return}
- if(!window.XLSX&&files.some(f=>!f.name.toLowerCase().endsWith(".csv"))){
-  $("importStatus").textContent="مكتبة Excel غير متاحة. افتح التطبيق بالإنترنت.";return;
- }
- $("importBtn").disabled=true;
- let added=0,updated=0,skipped=0,errors=[];
- try{
-  for(let f of files){
-   try{
-    let rows=[],ext=f.name.toLowerCase().split(".").pop();
-    if(ext==="csv"||ext==="txt"){
-     let text=await f.text();
-     if(text.includes("\u0000"))text=new TextDecoder("utf-16le").decode(await f.arrayBuffer());
-     rows=csvRows(text);
-    }else{
-     let wb=XLSX.read(await f.arrayBuffer(),{type:"array",cellDates:true});
-     wb.SheetNames.forEach(sn=>{
-      let matrix=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:"",raw:true});
-      let hi=findHeader(matrix);
-      if(hi>=0){
-       let heads=matrix[hi].map(String);
-       matrix.slice(hi+1).forEach(row=>{
-        rows.push(Object.fromEntries(heads.map((h,i)=>[h,row[i]??""])));
-       });
-      }
-     });
-    }
-    let valid=0;
-    rows.forEach(row=>{
-     let r=rowRecord(row);
-     if(!r){skipped++;return}
-     let i=records.findIndex(x=>x.ticker===r.ticker&&x.date===r.date);
-     if(i>=0){records[i]=r;updated++}
-     else{records.push(r);added++}
-     valid++;
-    });
-    if(!valid)errors.push(f.name+": لا توجد سجلات صالحة");
-   }catch(e){errors.push(f.name+": "+e.message)}
-  }
-  if(added+updated){
-   records.sort((a,b)=>a.ticker.localeCompare(b.ticker)||a.date.localeCompare(b.date));
-   saveRecords();
-   refresh();
-  }
-  $("importStatus").textContent=`اكتمل الاستيراد. سجلات جديدة: ${added}، سجلات محدثة: ${updated}، صفوف متجاهلة: ${skipped}. ${errors.join(" | ")}`;
- }finally{$("importBtn").disabled=false}
+ const files=[...$("excelFiles").files];if(!files.length){$("importStatus").textContent="اختر ملف CSV أو Excel أولاً.";return}
+ const btn=$("importBtn");btn.disabled=true;$("importStatus").textContent="جارٍ قراءة الملفات...";let added=0,skipped=0,errors=[];const beforeTickers=new Set(records.map(r=>r.ticker));
+ try{for(const file of files){try{let rows=[];const ext=file.name.toLowerCase().split(".").pop();if(ext==="csv"||ext==="txt"){let text=await file.text();if(text.includes("\u0000")){const buf=await file.arrayBuffer();const bytes=new Uint8Array(buf);let decoded="";try{decoded=new TextDecoder("utf-16le").decode(bytes)}catch{}if(decoded.includes("Ticker"))text=decoded}rows=rowsFromCSV(text)}else{if(typeof XLSX==="undefined")throw new Error("مكتبة Excel غير متاحة؛ افتح التطبيق مع الإنترنت");const buf=await file.arrayBuffer(),wb=XLSX.read(buf,{type:"array",cellDates:true});for(const sn of wb.SheetNames){const part=rowsFromSheet(wb.Sheets[sn]);if(part.length)rows.push(...part)}}if(!rows.length)throw new Error("لم يتم التعرف على عناوين الأعمدة أو لا توجد صفوف بيانات");let valid=0;for(const row of rows){const rec=recordFromRow(row);if(!rec){skipped++;continue}const ix=records.findIndex(x=>x.ticker===rec.ticker&&x.date===rec.date);if(ix>=0)records[ix]=rec;else records.push(rec);added++;valid++}if(!valid)errors.push(file.name+" (لم يتم التعرف على البيانات؛ راجع عناوين الأعمدة والتاريخ)")}catch(e){errors.push(file.name+": "+e.message)}}
+ for(const t of new Set(records.map(r=>r.ticker))){if(!beforeTickers.has(t)){const first=records.filter(x=>x.ticker===t).sort((a,b)=>a.date.localeCompare(b.date))[0];registerNewTicker(t,first?.name||t,first?.date||"")}}
+ records.sort((a,b)=>a.ticker.localeCompare(b.ticker)||a.date.localeCompare(b.date));saveRecords();refresh();renderNewTickers();const last=records.map(r=>r.date).sort().at(-1)||"—";$("importStatus").textContent=`انتهى الاستيراد. السجلات المستوردة/المحدّثة: ${added}، الصفوف المتجاهلة: ${skipped}.${errors.length?" ملاحظات: "+errors.join(" | "):""} آخر تاريخ: ${dateFmt(last)}`;
+ }finally{btn.disabled=false}
 }
 $("importBtn").onclick=importFiles;
-
-/* النسخ الاحتياطي */
-$("backupBtn").onclick=()=>{
- let data={records,watch:getWatch(),portfolio:getPortfolio(),catalog:JSON.parse(localStorage.getItem(CATALOG_KEY)||"[]"),createdAt:new Date().toISOString()};
- let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- let a=document.createElement("a");
- a.href=URL.createObjectURL(blob);a.download="bourse-radar-backup.json";a.click();
- setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-};
-$("restoreFile").onchange=async e=>{
- let f=e.target.files[0];if(!f)return;
- try{
-  let x=JSON.parse(await f.text());
-  if(!Array.isArray(x.records))throw Error("صيغة النسخة الاحتياطية غير صالحة");
-  let merged=records.slice();
-  x.records.map(normalizeRecord).filter(Boolean).forEach(r=>{
-   let i=merged.findIndex(z=>z.ticker===r.ticker&&z.date===r.date);
-   if(i>=0)merged[i]=r;else merged.push(r);
-  });
-  records=merged;saveRecords();
-  if(Array.isArray(x.watch))localStorage.setItem(WATCH_KEY,JSON.stringify(x.watch));
-  if(Array.isArray(x.portfolio))savePortfolio(x.portfolio);
-  if(Array.isArray(x.catalog))localStorage.setItem(CATALOG_KEY,JSON.stringify(x.catalog));
-  refresh();
-  $("importStatus").textContent="تمت الاستعادة والدمج دون حذف السجلات القديمة.";
- }catch(err){$("importStatus").textContent="تعذرت الاستعادة: "+err.message}
- e.target.value="";
-};
-
-/* مختبر الصور - OCR وتحليل Time and Sales */
-
-let selectedImages=[];
-
-$("imageFiles").onchange=e=>{
- selectedImages=[...e.target.files];
- $("imagePreview").innerHTML="";
-
- selectedImages.forEach(f=>{
-  let img=document.createElement("img");
-  img.className="preview";
-  img.src=URL.createObjectURL(f);
-  $("imagePreview").appendChild(img);
- });
-
- $("imageStatus").textContent=`تم اختيار ${selectedImages.length} صورة.`;
- $("imageReport").innerHTML="اضغط على تحليل الصور لاستخراج العمليات.";
-};
-
-function parseTimeSales(text){
- const lines=text.split(/\r?\n/);
- const trades=[];
-
- for(let line of lines){
-  line=line.replace(/\u00a0/g," ").trim();
-  if(!/\d{1,2}:\d{2}:\d{2}/.test(line))continue;
-
-  const timeMatch=line.match(/\b(\d{1,2}:\d{2}:\d{2})\b/);
-  if(!timeMatch)continue;
-
-  const sideMatch=line.match(/\b(achat|vente|buy|sell)\b/i);
-  if(!sideMatch)continue;
-
-  const side=/achat|buy/i.test(sideMatch[1])?"شراء":"بيع";
-
-  let rest=line.slice(timeMatch.index+timeMatch[0].length);
-  rest=rest.slice(0,sideMatch.index-(timeMatch.index+timeMatch[0].length)+timeMatch[0].length);
-  rest=rest.replace(/[=|]/g," ").trim();
-
-  const tokens=rest.split(/\s+/).filter(Boolean);
-  let priceIndex=tokens.findIndex(x=>/^\d{1,6}[.,]\d{1,4}$/.test(x));
-
-  if(priceIndex<0)continue;
-
-  const price=num(tokens[priceIndex]);
-  let integers=tokens.slice(priceIndex+1)
-   .map(x=>x.replace(/[^\d]/g,""))
-   .filter(x=>x.length>0);
-
-  if(price<=0||integers.length<2)continue;
-
-  // آخر رقم يمثل عدد الأوامر، وما قبله يمثل الكمية
-  const orders=num(integers[integers.length-1]);
-  const quantity=num(integers.slice(0,-1).join(""));
-
-  if(quantity<=0||orders<=0)continue;
-
-  trades.push({
-   time:timeMatch[1],
-   price,
-   quantity,
-   orders,
-   side
-  });
- }
-
- return trades;
-}
-
-function median(values){
- if(!values.length)return 0;
- let a=[...values].sort((x,y)=>x-y);
- let m=Math.floor(a.length/2);
- return a.length%2?a[m]:(a[m-1]+a[m])/2;
-}
-
-function analyzeTimeSales(trades){
- const buys=trades.filter(x=>x.side==="شراء");
- const sells=trades.filter(x=>x.side==="بيع");
-
- const buyQty=buys.reduce((s,x)=>s+x.quantity,0);
- const sellQty=sells.reduce((s,x)=>s+x.quantity,0);
- const total=buyQty+sellQty;
-
- const buyValue=buys.reduce((s,x)=>s+x.quantity*x.price,0);
- const sellValue=sells.reduce((s,x)=>s+x.quantity*x.price,0);
-
- const quantities=trades.map(x=>x.quantity);
- const med=median(quantities);
- const threshold=Math.max(med*3,5000);
-
- const large=trades.filter(x=>x.quantity>=threshold)
-  .sort((a,b)=>b.quantity-a.quantity);
-
- const buyPct=total?buyQty/total*100:0;
- const sellPct=total?sellQty/total*100:0;
-
- let verdict="توازن نسبي بين الشراء والبيع";
- let color="watch";
-
- if(buyPct>=65){
-  verdict="ضغط شراء قوي في العمليات الظاهرة";
-  color="buy";
- }else if(sellPct>=65){
-  verdict="ضغط بيع قوي في العمليات الظاهرة";
-  color="sell";
- }
-
- return {
-  buys,sells,buyQty,sellQty,buyValue,sellValue,
-  buyPct,sellPct,total,large,threshold,verdict,color
- };
-}
-
-function renderTimeSales(trades){
- if(!trades.length){
-  $("imageReport").innerHTML=
-   "<b>لم يتم التعرف على عمليات كافية.</b><br>تأكد أن الصورة تعرض جدول Time and Sales بوضوح، وأن كلمات Achat أو Vente ظاهرة.";
-  return;
- }
-
- const a=analyzeTimeSales(trades);
-
- let bigHTML=a.large.length
-  ?a.large.map(x=>`
-   <tr>
-    <td>${esc(x.time)}</td>
-    <td>${fmt(x.price)}</td>
-    <td>${fmt(x.quantity,0)}</td>
-    <td>${x.side}</td>
-   </tr>`).join("")
-  :"<tr><td colspan='4'>لم يتم العثور على صفقة كبيرة حسب معيار الرصد.</td></tr>";
-
- let rows=trades.map(x=>`
-  <tr>
-   <td>${esc(x.time)}</td>
-   <td>${fmt(x.price)}</td>
-   <td>${fmt(x.quantity,0)}</td>
-   <td>${fmt(x.orders,0)}</td>
-   <td class="${x.side==="شراء"?"positive":"negative"}">${x.side}</td>
-  </tr>`).join("");
-
- $("imageReport").innerHTML=`
-  <h3>📊 تحليل العمليات المنفذة</h3>
-
-  <div class="grid">
-   <div class="card">
-    <div class="label">عدد العمليات</div>
-    <div class="value">${trades.length}</div>
-   </div>
-   <div class="card">
-    <div class="label">مجموع الشراء</div>
-    <div class="value positive">${fmt(a.buyQty,0)}</div>
-   </div>
-   <div class="card">
-    <div class="label">مجموع البيع</div>
-    <div class="value negative">${fmt(a.sellQty,0)}</div>
-   </div>
-   <div class="card">
-    <div class="label">إجمالي الكميات</div>
-    <div class="value">${fmt(a.total,0)}</div>
-   </div>
-  </div>
-
-  <div class="card">
-   <b>نسبة الشراء:</b> <span class="positive">${fmt(a.buyPct)}%</span>
-   <br>
-   <b>نسبة البيع:</b> <span class="negative">${fmt(a.sellPct)}%</span>
-   <br>
-   <b>قيمة عمليات الشراء:</b> ${fmt(a.buyValue,2)} MAD
-   <br>
-   <b>قيمة عمليات البيع:</b> ${fmt(a.sellValue,2)} MAD
-  </div>
-
-  <div class="signalbox">
-   <span class="signal ${a.color}">${a.verdict}</span>
-   <p>هذه النتيجة تخص العمليات التي ظهرت في الصور فقط.</p>
-  </div>
-
-  <h3>🐋 العمليات الكبيرة المرصودة</h3>
-  <p>حد الرصد الحالي: ${fmt(a.threshold,0)} سهم للعملية الواحدة.</p>
-  <div class="tablebox">
-   <table>
-    <thead><tr>
-     <th>الوقت</th><th>السعر</th><th>الكمية</th><th>النوع</th>
-    </tr></thead>
-    <tbody>${bigHTML}</tbody>
-   </table>
-  </div>
-
-  <h3>📋 جميع العمليات المستخرجة</h3>
-  <div class="tablebox">
-   <table>
-    <thead><tr>
-     <th>الوقت</th><th>السعر</th><th>الكمية</th><th>عدد الأوامر</th><th>النوع</th>
-    </tr></thead>
-    <tbody>${rows}</tbody>
-   </table>
-  </div>
-
-  <div class="note">
-   تنبيه: تحليل الصورة لا يكشف هوية المشترين أو البائعين.
-   كما أن OCR قد يخطئ في قراءة بعض الأرقام، لذلك راجع الجدول المستخرج.
-   لا تعتبر هذه النتيجة وحدها توصية بالشراء أو البيع.
-  </div>
- `;
-}
-
-$("analyzeImages").onclick=async()=>{
- if(!selectedImages.length){
-  $("imageStatus").textContent="اختر صورة أولاً.";
-  return;
- }
-
- if(!window.Tesseract){
-  $("imageStatus").textContent="مكتبة OCR غير متاحة. تحقق من الإنترنت.";
-  return;
- }
-
- $("analyzeImages").disabled=true;
-
- let all=[];
-
- try{
-  for(let i=0;i<selectedImages.length;i++){
-   $("imageStatus").textContent=
-    `جارٍ قراءة الصورة ${i+1} من ${selectedImages.length}...`;
-
-   let result;
-
-   // محاولة التعرف بالإنجليزية والفرنسية
-   try{
-    result=await Tesseract.recognize(
-     selectedImages[i],
-     "eng+fra"
-    );
-   }catch(e){
-    // الرجوع إلى الإنجليزية إذا تعذر تحميل الفرنسية
-    result=await Tesseract.recognize(
-     selectedImages[i],
-     "eng"
-    );
-   }
-
-   all.push(result.data.text||"");
-  }
-
-  const text=all.join("\n\n");
-  $("ocrResult").value=text;
-
-  const trades=parseTimeSales(text);
-
-  if(trades.length){
-   renderTimeSales(trades);
-   $("imageStatus").textContent=
-    `اكتمل التحليل: تم استخراج ${trades.length} عملية.`;
-  }else{
-   $("imageReport").innerHTML=`
-    <b>تم استخراج النص، لكن لم يتم التعرف على جدول العمليات.</b>
-    <p>قد تكون الصورة من نوع Profondeur de marché أو أن النص غير واضح.</p>
-    <p>راجع النص المستخرج أدناه.</p>
-   `;
-   $("imageStatus").textContent=
-    "اكتملت قراءة النص، ولم يتم التعرف على عمليات Time and Sales.";
-  }
-
- }catch(e){
-  $("imageStatus").textContent=
-   "تعذر تحليل الصورة: "+e.message;
- }finally{
-  $("analyzeImages").disabled=false;
- }
-};
-
-/* التنقل */
-document.querySelectorAll("nav button").forEach(b=>{
- b.addEventListener("click",()=>{
-  document.querySelectorAll("nav button,.section").forEach(x=>x.classList.remove("active"));
-  b.classList.add("active");
-  $(b.dataset.tab).classList.add("active");
-  if(b.dataset.tab==="analysis")renderAnalysis();
-  if(b.dataset.tab==="portfolio")renderPortfolio();
- });
-});
-$("searchStock").oninput=refresh;
-$("sortMarket").onchange=refresh;
-$("analysisTicker").onchange=renderAnalysis;
-
-/* تشغيل التطبيق */
-loadRecords();
-refresh();
-</script>
-</body>
-</html>
+$("officialRefreshBtn").onclick=openOfficialRefresh;
+$("addNewTicker").onclick=()=>{const t=$("newTicker").value.trim().toUpperCase(),n=$("newName").value.trim();if(!t){$("newTickerStatus").textContent="أدخل رمز السهم أولاً.";return}registerNewTicker(t,n||t);$("newTicker").value="";$("newName").value="";$("newTickerStatus").textContent="تم تسجيل الرمز. ستظهر بياناته الفنية بعد استيراد جلسات التداول.";renderNewTickers()};
+$("backupBtn").onclick=()=>{let blob=new Blob([JSON.stringify({records,watch:getWatch(),newTickers:getNewTickers(),candleConfidenceHistory:getCcsHistory()},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="bourse-radar-backup.json";a.click();URL.revokeObjectURL(a.href)};
+$("restoreFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(Array.isArray(x.records)){records=x.records.map(normalizeStored).filter(Boolean);saveRecords();if(Array.isArray(x.watch))localStorage.setItem(WATCH_KEY,JSON.stringify(x.watch));if(Array.isArray(x.newTickers))saveNewTickers(x.newTickers);if(Array.isArray(x.candleConfidenceHistory))saveCcsHistory(x.candleConfidenceHistory);refresh();$("importStatus").textContent="تمت استعادة النسخة الاحتياطية."}}catch{$("importStatus").textContent="ملف النسخة الاحتياطية غير صالح."}};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab,.section").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active");if(b.dataset.tab==="analysis")renderAnalysis();if(b.dataset.tab==="signals")renderSignals();if(b.dataset.tab==="candles")renderCandleConfidence()});
+$("searchStock").oninput=refresh;$("sortMarket").onchange=refresh;$("analysisTicker").onchange=renderAnalysis;$("candleTicker").onchange=renderCandleConfidence;
+loadRecords();refresh();
+</script></body></html>
