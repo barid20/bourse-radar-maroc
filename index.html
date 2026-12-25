@@ -42,7 +42,7 @@ small{color:var(--muted)}footer{text-align:center;color:var(--muted);padding:25p
 </div>
 <div class="note">الربط الرسمي المتاح هنا: أزرار لفتح صفحات بورصة الدار البيضاء. لا توجد واجهة API عامة مجانية موثقة تتيح للتطبيق جلب الأسعار تلقائياً، كما أن الجلب المباشر من المتصفح قد يُمنع بسبب CORS. افتح صفحة الأسعار الرسمية، نزّل Excel/CSV ثم استورده هنا. زر «طلب تحديث من البورصة» يفتح المصدر الرسمي ولا يجلب الأسعار آلياً؛ التحديث الآلي الحقيقي يحتاج واجهة API أو خدمة رسمية تسمح بالوصول. بيانات الأسعار المنشورة على موقع البورصة متأخرة 15 دقيقة على الأقل. مؤشرات السيولة والضغط تقديرية وليست دفتر أوامر حقيقياً أو توصية استثمارية.</div>
 <nav>
-<button class="tab active" data-tab="market">السوق</button><button class="tab" data-tab="signals">إشارات الأسهم</button><button class="tab" data-tab="import">استيراد CSV / Excel</button><button class="tab" data-tab="analysis">التحليل</button><button class="tab" data-tab="candles">🕯️ الشموع والثقة</button><button class="tab" data-tab="waves">〰️ فيبوناتشي وإليوت</button><button class="tab" data-tab="radar">رادار السيولة</button><button class="tab" data-tab="watch">قائمتي</button><button class="tab" data-tab="newlist">🆕 الأسهم الجديدة</button>
+<button class="tab active" data-tab="market">السوق</button><button class="tab" data-tab="signals">إشارات الأسهم</button><button class="tab" data-tab="import">استيراد CSV / Excel</button><button class="tab" data-tab="analysis">التحليل</button><button class="tab" data-tab="candles">🕯️ الشموع والثقة</button><button class="tab" data-tab="smart">🧠 ذكاء السوق VSA / Wyckoff</button><button class="tab" data-tab="waves">〰️ فيبوناتشي وإليوت</button><button class="tab" data-tab="radar">رادار السيولة</button><button class="tab" data-tab="watch">قائمتي</button><button class="tab" data-tab="newlist">🆕 الأسهم الجديدة</button>
 </nav>
 <section id="market" class="section active panel">
  <div class="row"><input id="searchStock" placeholder="ابحث برمز السهم أو اسم الشركة"><select id="sortMarket"><option value="date">الأحدث تاريخاً</option><option value="volume">الأعلى قيمة تداول</option><option value="change">أعلى تغير يومي</option><option value="ticker">رمز السهم</option></select></div>
@@ -79,6 +79,19 @@ small{color:var(--muted)}footer{text-align:center;color:var(--muted);padding:25p
  <div class="tablebox"><table><thead><tr><th>النموذج</th><th>عدد الحالات</th><th>نسبة التحرك في الاتجاه</th><th>متوسط الحركة الاتجاهية</th></tr></thead><tbody id="ccsPatternRows"></tbody></table></div>
  <p class="ccs-muted">المنهجية: شكل النموذج 30 نقطة · حجم التداول 25 · السياق السابق 25 · التأكيد اللاحق 20. عند توفر عدد الأسهم المتداولة (shares) يُستخدم أولاً، وإلا تُستخدم قيمة التداول بالدرهم (volume MAD) كمقياس بديل. جلسة ظهور النموذج لا تُحسب كتأكيد. لا يُمنح التأكيد إلا بعد إغلاق الجلسات اللاحقة وتوفر بياناتها. إذا نقصت بيانات OHLC أو حجم التداول أو التاريخ المطلوب، تظهر حالة «بيانات غير كافية» بدلاً من اختلاق درجة.</p>
  <p class="ccs-muted">تنبيه منهجي: الدرجة ليست احتمالاً إحصائياً للنجاح. نتائج 21 جلسة لا تظهر إلا بعد اكتمال 21 جلسة تداول فعلية بعد النموذج. القياس تاريخي ولا يضمن تكرار النتيجة مستقبلاً، ولا يشمل الرسوم أو الانزلاق السعري.</p>
+</section>
+<section id="smart" class="section panel">
+ <h3>🧠 BRM SMART MONEY RADAR · المرحلة الأولى</h3>
+ <p class="muted">تحليل وصفي يجمع الحجم ونطاق الشمعة وموقع الإغلاق والسياق السابق لاكتشاف إشارات VSA ومراحل Wyckoff المحتملة. لا يحدد هوية المتداولين ولا يصدر توصيات.</p>
+ <div class="row"><label class="muted">السهم<select id="smartTicker"></select></label><label class="muted">مرجع الحجم<select id="smartVolumeMode"><option value="auto">تلقائي: الأسهم ثم MAD</option><option value="shares">عدد الأسهم فقط</option><option value="value">قيمة التداول MAD فقط</option></select></label></div>
+ <div id="smartSummary" class="signalbox">استورد بيانات OHLC وحجماً تاريخياً كافياً لبدء التحليل.</div>
+ <div class="ccs-grid" id="smartKpis"></div>
+ <h4>آخر إشارات VSA / Wyckoff</h4>
+ <div class="tablebox"><table><thead><tr><th>التاريخ</th><th>الإشارة</th><th>الجهد/النتيجة</th><th>مضاعف الحجم</th><th>موقع الإغلاق</th><th>القراءة</th></tr></thead><tbody id="smartSignalRows"></tbody></table></div>
+ <h4>الاختبار التاريخي للإشارات المكتملة</h4>
+ <p class="ccs-muted">نقيس تغير الإغلاق بعد 3 و5 و10 و21 جلسة من تاريخ الإشارة. لا تدخل الجلسات غير المكتملة في النسبة. هذه نسخة أولى؛ ستُضاف لاحقاً تكاليف التنفيذ والاختبار خارج العينة.</p>
+ <div class="tablebox"><table><thead><tr><th>الأفق</th><th>حالات مكتملة</th><th>إيجابية الاتجاه</th><th>متوسط الحركة الاتجاهية</th></tr></thead><tbody id="smartBacktestRows"></tbody></table></div>
+ <p class="note">تنبيه: الحجم الكبير مع حركة سعرية ضيقة لا يثبت وحده وجود امتصاص. كما أن حجم التداول اليومي لا يكشف هوية المشتري أو البائع. تصنيفات التجميع والتوزيع فرضيات تحتاج إلى تأكيد لاحق.</p>
 </section>
 <section id="waves" class="section panel">
  <h3>〰️ رادار فيبوناتشي وموجات إليوت · v1.2</h3>
@@ -287,6 +300,71 @@ function renderCandleConfidence(){const t=$("candleTicker")?.value;if(!$("candle
  const saved=getCcsHistory().filter(x=>x.ticker===t).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);$("candleHistoryRows").innerHTML=saved.map(x=>{const band=x.score===null?{label:"بيانات غير كافية",cls:"warning"}:ccsBand(x.score);return `<tr><td>${dateFmt(x.date)}</td><td>${esc(x.pattern)}</td><td>${x.direction===1?'ميل صعودي':x.direction===-1?'ميل هبوطي':'محايد'}</td><td>${x.volumeRatio===null||x.volumeRatio===undefined?'—':x.volumeRatio.toFixed(2)+'×'}</td><td>${esc(x.context||'—')}</td><td>${esc(x.confirmation||'—')}</td><td>${x.score===null?'—':x.score+'/100'}</td><td class="${band.cls}">${band.label}</td></tr>`}).join('')||'<tr><td colspan="8">لم يتم اكتشاف نماذج مدعومة في البيانات الحالية.</td></tr>';
 }
 // Fibonacci + Elliott Wave Radar v1.2. Confirmed pivots are only recognized after a reversal threshold.
+// BRM SMART MONEY RADAR v1: conservative VSA / Wyckoff feature extraction.
+function smartVolume(r,mode="auto"){
+ if(mode==="shares")return Number(r.shares)>0?Number(r.shares):0;
+ if(mode==="value")return Number(r.volume)>0?Number(r.volume):0;
+ return Number(r.shares)>0?Number(r.shares):(Number(r.volume)>0?Number(r.volume):0);
+}
+function medianBRM(a){if(!a.length)return 0;const x=a.slice().sort((u,v)=>u-v),m=Math.floor(x.length/2);return x.length%2?x[m]:(x[m-1]+x[m])/2}
+function smartFeatures(h,i,mode="auto"){
+ const c=h[i],range=c.high-c.low;
+ if(!(c.open>0&&c.close>0&&c.high>=Math.max(c.open,c.close)&&c.low<=Math.min(c.open,c.close)&&range>0))return null;
+ const vols=h.slice(Math.max(0,i-20),i).map(x=>smartVolume(x,mode)).filter(x=>x>0);
+ const ranges=h.slice(Math.max(0,i-20),i).map(x=>x.high-x.low).filter(x=>x>0);
+ if(vols.length<15||ranges.length<15)return null;
+ const v=smartVolume(c,mode),vAvg=medianBRM(vols),rAvg=medianBRM(ranges);
+ if(!(v>0&&vAvg>0&&rAvg>0))return null;
+ const closePos=(c.close-c.low)/range,volRatio=v/vAvg,spreadRatio=range/rAvg;
+ const prev=h.slice(Math.max(0,i-20),i),priorHigh=Math.max(...prev.map(x=>x.high)),priorLow=Math.min(...prev.map(x=>x.low));
+ const trend20=prev.length>=10?((c.close-prev[0].close)/prev[0].close)*100:null;
+ const older=h.slice(Math.max(0,i-40),Math.max(0,i-20));
+ const trend60=older.length>=15?((prev.at(-1).close-older[0].close)/older[0].close)*100:null;
+ return {v,avgVolume:vAvg,volRatio,range,spreadRatio,closePos,priorHigh,priorLow,trend20,trend60,bodyRatio:Math.abs(c.close-c.open)/range};
+}
+function smartSignalAt(h,i,mode="auto"){
+ const f=smartFeatures(h,i,mode);if(!f)return null;
+ const c=h[i],signals=[];
+ // VSA: classify only when volume and candle context are available.
+ if(f.volRatio>=1.8&&f.spreadRatio<=0.75&&f.closePos>=0.65)signals.push({name:"امتصاص بيع محتمل",dir:1,why:"حجم مرتفع نسبياً + نطاق ضيق + إغلاق قرب القمة"});
+ if(f.volRatio>=1.8&&f.spreadRatio<=0.75&&f.closePos<=0.35)signals.push({name:"امتصاص شراء محتمل",dir:-1,why:"حجم مرتفع نسبياً + نطاق ضيق + إغلاق قرب القاع"});
+ if(f.volRatio<=0.65&&f.spreadRatio<=0.8&&c.close>c.open)signals.push({name:"No Demand محتمل",dir:-1,why:"شمعة صاعدة ضيقة بحجم منخفض؛ تحتاج سياقاً هابطاً"});
+ if(f.volRatio<=0.65&&f.spreadRatio<=0.8&&c.close<c.open)signals.push({name:"No Supply محتمل",dir:1,why:"شمعة هابطة ضيقة بحجم منخفض؛ تحتاج سياقاً صاعداً"});
+ if(f.volRatio>=2.5&&f.closePos<=0.25&&f.trend20!==null&&f.trend20<=-3)signals.push({name:"ذروة بيع محتملة",dir:1,why:"حجم استثنائي بعد تراجع؛ يلزم ارتداد واختبار"});
+ if(f.volRatio>=2.5&&f.closePos>=0.75&&f.trend20!==null&&f.trend20>=3)signals.push({name:"ذروة شراء محتملة",dir:-1,why:"حجم استثنائي بعد صعود؛ يلزم ضعف لاحق"});
+ if(c.low<f.priorLow&&c.close>f.priorLow&&f.closePos>=0.55)signals.push({name:"Spring / كسر دعم فاشل",dir:1,why:"كسر أدنى قاع 20 جلسة ثم إغلاق فوقه"});
+ if(c.high>f.priorHigh&&c.close<f.priorHigh&&f.closePos<=0.45)signals.push({name:"Upthrust / اختراق مقاومة فاشل",dir:-1,why:"اختراق أعلى قمة 20 جلسة ثم إغلاق دونها"});
+ if(!signals.length)return {date:c.date,features:f,signals:[],phase:smartPhase(h,i,mode)};
+ return {date:c.date,features:f,signals,phase:smartPhase(h,i,mode)};
+}
+function smartPhase(h,i,mode="auto"){
+ const start=Math.max(0,i-59),w=h.slice(start,i+1);if(w.length<30)return {name:"بيانات غير كافية",detail:"يلزم 30 جلسة على الأقل"};
+ const first=w[0].close,last=w.at(-1).close,change=(last-first)/first*100;
+ const hi=Math.max(...w.map(x=>x.high)),lo=Math.min(...w.map(x=>x.low)),pos=(last-lo)/(hi-lo||1);
+ const ranges=w.slice(-20).map(x=>x.high-x.low),oldRanges=w.slice(0,Math.min(20,w.length)).map(x=>x.high-x.low);
+ const contraction=medianBRM(ranges)<medianBRM(oldRanges)*0.8;
+ const vols=w.slice(-20).map(x=>smartVolume(x,mode)).filter(x=>x>0),oldVols=w.slice(0,Math.min(20,w.length)).map(x=>smartVolume(x,mode)).filter(x=>x>0);
+ const volQuiet=vols.length>=10&&oldVols.length>=10&&medianBRM(vols)<medianBRM(oldVols)*0.85;
+ if(change<=-12&&pos<=0.45&&contraction&&volQuiet)return {name:"نطاق بعد هبوط · تجميع محتمل",detail:"تراجع سابق ثم انكماش في النطاق والحجم؛ لا يوجد تأكيد مستقل للتجميع"};
+ if(change>=12&&pos>=0.55&&contraction&&volQuiet)return {name:"نطاق بعد صعود · توزيع محتمل",detail:"صعود سابق ثم انكماش في النطاق والحجم؛ لا يوجد تأكيد مستقل للتوزيع"};
+ if(change>=8)return {name:"اتجاه صاعد مرجح",detail:"السعر أعلى خلال نافذة الرصد؛ راقب جودة الطلب"};
+ if(change<=-8)return {name:"اتجاه هابط مرجح",detail:"السعر أدنى خلال نافذة الرصد؛ راقب ظهور امتصاص البيع"};
+ return {name:"نطاق / توازن غير محسوم",detail:"لا تتوفر أدلة كافية لتصنيف مرحلة وايكوف"};
+}
+function computeSmartTicker(t,mode="auto"){
+ const h=history(t),out=[];for(let i=20;i<h.length;i++){const x=smartSignalAt(h,i,mode);if(x&&x.signals.length)out.push({...x,index:i});}return out;
+}
+function smartBacktest(items,h,n){const done=[];for(const x of items){if(x.index+n>=h.length)continue;for(const sig of x.signals){if(!sig.dir)continue;const raw=pct(h[x.index+n].close,h[x.index].close);done.push({dir:sig.dir,move:raw*sig.dir});}}const wins=done.filter(x=>x.move>0).length;return {count:done.length,hit:done.length?wins/done.length*100:null,avg:done.length?done.reduce((a,x)=>a+x.move,0)/done.length:null};}
+function renderSmartRadar(){
+ const sel=$("smartTicker");if(sel){const keep=sel.value,opts=[...new Set(records.map(r=>r.ticker))].sort();if(sel.options.length!==opts.length||opts.some((v,i)=>sel.options[i]?.value!==v)){sel.innerHTML=opts.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");if(opts.includes(keep))sel.value=keep;}}const t=$("smartTicker")?.value,mode=$("smartVolumeMode")?.value||"auto";if(!$("smartSummary"))return;
+ if(!t){$("smartSummary").textContent="لا توجد أسهم. استورد بيانات تاريخية أولاً.";return;}
+ const h=history(t),items=computeSmartTicker(t,mode),last=h.length?smartSignalAt(h,h.length-1,mode):null,phase=h.length?smartPhase(h,h.length-1,mode):null;
+ const latest=items.at(-1),bull=items.reduce((n,x)=>n+x.signals.filter(s=>s.dir===1).length,0),bear=items.reduce((n,x)=>n+x.signals.filter(s=>s.dir===-1).length,0);
+ $("smartSummary").innerHTML=`<b>${esc(t)}</b> · ${h.length} جلسة · ${h[0]?.date||"—"} ← ${h.at(-1)?.date||"—"}<br><b>مرحلة السوق المحتملة:</b> ${esc(phase?.name||"غير متاحة")}<br><small>${esc(phase?.detail||"")}</small><br><b>آخر قراءة:</b> ${last?.signals?.length?last.signals.map(s=>esc(s.name)).join(" · "):"لا توجد إشارة VSA جديدة في آخر جلسة"}<br><small>الإشارات التاريخية المكتشفة: ${items.length} تاريخاً · أدلة صاعدة ${bull} · أدلة هابطة ${bear}</small>`;
+ const lf=last?.features;$("smartKpis").innerHTML=[['مضاعف الحجم',lf?lf.volRatio.toFixed(2)+"×":"—"],['نطاق/وسيط 20',lf?lf.spreadRatio.toFixed(2)+"×":"—"],['موقع الإغلاق',lf?Math.round(lf.closePos*100)+"%":"—"],['اتجاه 20 جلسة',lf&&lf.trend20!==null?lf.trend20.toFixed(2)+"%":"—"]].map(x=>`<div class="ccs-part"><small>${x[0]}</small><b>${x[1]}</b></div>`).join("");
+ $("smartSignalRows").innerHTML=items.slice(-40).reverse().map(x=>x.signals.map(sig=>`<tr><td>${dateFmt(x.date)}</td><td>${esc(sig.name)}</td><td>${x.features.spreadRatio.toFixed(2)}×</td><td>${x.features.volRatio.toFixed(2)}×</td><td>${Math.round(x.features.closePos*100)}%</td><td><small>${esc(sig.why)}</small></td></tr>`).join("")).join("")||'<tr><td colspan="6">لم تُكتشف إشارات مستوفية للشروط حالياً.</td></tr>';
+ $("smartBacktestRows").innerHTML=[3,5,10,21].map(n=>{const z=smartBacktest(items,h,n);return `<tr><td>${n} جلسات</td><td>${z.count}</td><td>${z.hit===null?"—":z.hit.toFixed(1)+"%"}</td><td>${z.avg===null?"—":(z.avg>0?"+":"")+z.avg.toFixed(2)+"%"}</td></tr>`}).join("");
+}
 function getWaveHistory(){try{const a=JSON.parse(localStorage.getItem(WAVE_HISTORY_KEY)||"[]");return Array.isArray(a)?a:[]}catch{return []}}
 function saveWaveHistory(a){localStorage.setItem(WAVE_HISTORY_KEY,JSON.stringify(a.slice(-2000)))}
 function addTradingSessions(date,n){let d=new Date(date+"T12:00:00Z"),count=0;while(count<n){d.setUTCDate(d.getUTCDate()+1);const day=d.getUTCDay();if(day!==0&&day!==6)count++;}return d.toISOString().slice(0,10)}
@@ -362,9 +440,9 @@ $("officialRefreshBtn").onclick=openOfficialRefresh;
 $("addNewTicker").onclick=()=>{const t=$("newTicker").value.trim().toUpperCase(),n=$("newName").value.trim();if(!t){$("newTickerStatus").textContent="أدخل رمز السهم أولاً.";return}registerNewTicker(t,n||t);$("newTicker").value="";$("newName").value="";$("newTickerStatus").textContent="تم تسجيل الرمز. ستظهر بياناته الفنية بعد استيراد جلسات التداول.";renderNewTickers()};
 $("backupBtn").onclick=()=>{let blob=new Blob([JSON.stringify({records,watch:getWatch(),newTickers:getNewTickers(),candleConfidenceHistory:getCcsHistory(),waveForecastHistory:getWaveHistory()},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="bourse-radar-backup.json";a.click();URL.revokeObjectURL(a.href)};
 $("restoreFile").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(Array.isArray(x.records)){records=x.records.map(normalizeStored).filter(Boolean);saveRecords();if(Array.isArray(x.watch))localStorage.setItem(WATCH_KEY,JSON.stringify(x.watch));if(Array.isArray(x.newTickers))saveNewTickers(x.newTickers);if(Array.isArray(x.candleConfidenceHistory))saveCcsHistory(x.candleConfidenceHistory);if(Array.isArray(x.waveForecastHistory))saveWaveHistory(x.waveForecastHistory);refresh();$("importStatus").textContent="تمت استعادة النسخة الاحتياطية."}}catch{$("importStatus").textContent="ملف النسخة الاحتياطية غير صالح."}};
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab,.section").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active");if(b.dataset.tab==="analysis")renderAnalysis();if(b.dataset.tab==="signals")renderSignals();if(b.dataset.tab==="candles")renderCandleConfidence();if(b.dataset.tab==="waves")renderWaveRadar()});
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab,.section").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active");if(b.dataset.tab==="analysis")renderAnalysis();if(b.dataset.tab==="signals")renderSignals();if(b.dataset.tab==="candles")renderCandleConfidence();if(b.dataset.tab==="smart")renderSmartRadar();if(b.dataset.tab==="waves")renderWaveRadar()});
 // سحب الرسم أفقياً باللمس أو الفأرة دون التأثير على تمرير الصفحة عمودياً
 (function enableWaveChartPan(){const el=$("waveChartViewport");if(!el)return;let startX=0,startScroll=0,active=false,moved=false;el.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;active=true;moved=false;startX=e.clientX;startScroll=el.scrollLeft;el.classList.add("dragging");try{el.setPointerCapture(e.pointerId)}catch{}});el.addEventListener("pointermove",e=>{if(!active)return;const dx=e.clientX-startX;if(Math.abs(dx)>4)moved=true;if(moved)el.scrollLeft=startScroll-dx});const stop=e=>{if(!active)return;active=false;el.classList.remove("dragging");try{if(e.pointerId!==undefined)el.releasePointerCapture(e.pointerId)}catch{}};el.addEventListener("pointerup",stop);el.addEventListener("pointercancel",stop);el.addEventListener("lostpointercapture",()=>{active=false;el.classList.remove("dragging")});})();
 $("searchStock").oninput=refresh;$("sortMarket").onchange=refresh;$("analysisTicker").onchange=renderAnalysis;$("candleTicker").onchange=renderCandleConfidence;$("waveTicker").onchange=renderWaveRadar;$("waveSensitivity").onchange=renderWaveRadar;$("waveChartRange").onchange=()=>activeWaveProjection&&!activeWaveProjection.error&&drawWaveCandleChart(activeWaveProjection);$("waveZoomIn").onclick=()=>setWaveChartZoom(waveChartZoom+.25);$("waveZoomOut").onclick=()=>setWaveChartZoom(waveChartZoom-.25);$("waveZoomReset").onclick=()=>setWaveChartZoom(1);$("saveWaveSnapshot").onclick=saveWaveSnapshot;$("exportWaveHistory").onclick=exportWaveHistory;
-loadRecords();refresh();
+loadRecords();refresh();(function initSmartTicker(){const sel=$("smartTicker");if(!sel)return;sel.innerHTML=[...new Set(records.map(r=>r.ticker))].sort().map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("");if(sel.options.length)renderSmartRadar();})();$("smartTicker").onchange=renderSmartRadar;$("smartVolumeMode").onchange=renderSmartRadar;
 </script></body></html>
