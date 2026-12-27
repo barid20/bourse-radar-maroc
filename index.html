@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#071b2c">
-<title>BOURSE RADAR MAROC · CCS v1.4</title>
+<title>BOURSE RADAR MAROC · CCS v1.6 Liquidity & Execution</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#071522;--panel:#102638;--panel2:#163247;--text:#eef6fb;--muted:#9bb1c1;--green:#20c997;--red:#ff6b6b;--gold:#ffc857;--line:#28475d}
@@ -27,7 +27,7 @@ small{color:var(--muted)}footer{text-align:center;color:var(--muted);padding:25p
 @media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.value{font-size:18px}.kpis{grid-template-columns:repeat(2,1fr)}.ccs-grid{grid-template-columns:repeat(2,1fr)}}
 </style></head>
 <body>
-<header><div class="wrap"><h1>📡 BOURSE RADAR MAROC</h1><p>رادار بورصة الدار البيضاء · تحليل البيانات التاريخية</p><span class="badge">نسخة محلية · CCS v1.4 · Candlestick Wave Chart + Touch Pan</span>
+<header><div class="wrap"><h1>📡 BOURSE RADAR MAROC</h1><p>رادار بورصة الدار البيضاء · تحليل البيانات التاريخية</p><span class="badge">نسخة محلية · CCS v1.6 · Liquidity & Execution Radar</span>
 <div class="row" style="margin-top:10px">
 <button class="primary" id="officialRefreshBtn" type="button">🔄 طلب تحديث من البورصة</button>
 <a class="tab" style="text-decoration:none" href="https://www.casablanca-bourse.com/en/market-data/Cours" target="_blank" rel="noopener">فتح أسعار البورصة الرسمية</a>
@@ -42,7 +42,7 @@ small{color:var(--muted)}footer{text-align:center;color:var(--muted);padding:25p
 </div>
 <div class="note">الربط الرسمي المتاح هنا: أزرار لفتح صفحات بورصة الدار البيضاء. لا توجد واجهة API عامة مجانية موثقة تتيح للتطبيق جلب الأسعار تلقائياً، كما أن الجلب المباشر من المتصفح قد يُمنع بسبب CORS. افتح صفحة الأسعار الرسمية، نزّل Excel/CSV ثم استورده هنا. زر «طلب تحديث من البورصة» يفتح المصدر الرسمي ولا يجلب الأسعار آلياً؛ التحديث الآلي الحقيقي يحتاج واجهة API أو خدمة رسمية تسمح بالوصول. بيانات الأسعار المنشورة على موقع البورصة متأخرة 15 دقيقة على الأقل. مؤشرات السيولة والضغط تقديرية وليست دفتر أوامر حقيقياً أو توصية استثمارية.</div>
 <nav>
-<button class="tab active" data-tab="market">السوق</button><button class="tab" data-tab="signals">إشارات الأسهم</button><button class="tab" data-tab="import">استيراد CSV / Excel</button><button class="tab" data-tab="analysis">التحليل</button><button class="tab" data-tab="candles">🕯️ الشموع والثقة</button><button class="tab" data-tab="smart">🧠 ذكاء السوق VSA / Wyckoff</button><button class="tab" data-tab="waves">〰️ فيبوناتشي وإليوت</button><button class="tab" data-tab="radar">رادار السيولة</button><button class="tab" data-tab="watch">قائمتي</button><button class="tab" data-tab="newlist">🆕 الأسهم الجديدة</button>
+<button class="tab active" data-tab="market">السوق</button><button class="tab" data-tab="signals">إشارات الأسهم</button><button class="tab" data-tab="import">استيراد CSV / Excel</button><button class="tab" data-tab="analysis">التحليل</button><button class="tab" data-tab="candles">🕯️ الشموع والثقة</button><button class="tab" data-tab="smart">🧠 ذكاء السوق VSA / Wyckoff</button><button class="tab" data-tab="waves">〰️ فيبوناتشي وإليوت</button><button class="tab" data-tab="radar">💧 رادار السيولة والتنفيذ</button><button class="tab" data-tab="watch">قائمتي</button><button class="tab" data-tab="newlist">🆕 الأسهم الجديدة</button>
 </nav>
 <section id="market" class="section active panel">
  <div class="row"><input id="searchStock" placeholder="ابحث برمز السهم أو اسم الشركة"><select id="sortMarket"><option value="date">الأحدث تاريخاً</option><option value="volume">الأعلى قيمة تداول</option><option value="change">أعلى تغير يومي</option><option value="ticker">رمز السهم</option></select></div>
@@ -112,8 +112,25 @@ small{color:var(--muted)}footer{text-align:center;color:var(--muted);padding:25p
  <p class="note">قواعد التاريخ: التواريخ السابقة مأخوذة من جلسات التداول المستوردة. التواريخ المستقبلية تقديرية وتُحسب بإضافة جلسات عمل من الاثنين إلى الجمعة؛ قد تختلف عن تقويم بورصة الدار البيضاء بسبب العطل والإغلاقات الاستثنائية. لا تُعد القمم والقيعان مؤكدة إلا بعد انعكاس السعر بنسبة الحساسية المختارة. عدّ إليوت آلي تقريبي ويجب عرض العدّ البديل عند اختلاف القراءة.</p>
 </section>
 <section id="radar" class="section panel">
- <h3>رادار السيولة والضغط التقديري</h3><p class="muted">يرصد تضاعف قيمة التداول، وموقع الإغلاق داخل نطاق الجلسة، ويقارن ذلك بمتوسط آخر 20 جلسة.</p>
- <div class="tablebox"><table><thead><tr><th>السهم</th><th>قيمة آخر جلسة</th><th>متوسط 20 جلسة</th><th>مضاعف السيولة</th><th>موقع الإغلاق</th><th>القراءة التقديرية</th></tr></thead><tbody id="radarRows"></tbody></table></div>
+ <h3>💧 رادار السيولة وسهولة التنفيذ · Liquidity & Execution</h3>
+ <p class="muted">يفصل بين نشاط التداول التاريخي وسهولة تنفيذ صفقة حالية. جميع النتائج أدناه تقديرات تاريخية وليست دفتر أوامر لحظياً.</p>
+ <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+  <div class="card"><div class="label">الأسهم التي أمكن تقييمها</div><div class="value" id="liqEvaluated">—</div></div>
+  <div class="card"><div class="label">متوسط قيمة التداول لآخر 20 جلسة · MAD</div><div class="value" id="liqMarketAvg">—</div></div>
+  <div class="card"><div class="label">أسهم ذات نشاط تاريخي منتظم</div><div class="value" id="liqRegularCount">—</div></div>
+ </div>
+ <h4>محاكي حجم الصفقة</h4>
+ <p class="muted">أدخل قيمة الصفقة المفترضة. نقارنها بمتوسط قيمة التداول اليومي للسهم، ولا نفترض أن كامل هذا المتوسط متاح لك.</p>
+ <div class="row">
+  <div><label class="muted" for="execTicker">السهم</label><select id="execTicker"></select></div>
+  <div><label class="muted" for="execAmount">قيمة الصفقة بالدرهم MAD</label><input id="execAmount" type="number" min="1" step="1000" value="50000"></div>
+  <div><label class="muted" for="execParticipation">المشاركة الافتراضية من التداول اليومي</label><select id="execParticipation"><option value="0.05">5% — حذرة</option><option value="0.10" selected>10% — متوسطة</option><option value="0.20">20% — مرتفعة</option></select></div>
+ </div>
+ <div id="executionResult" class="signalbox">اختر سهماً وأدخل قيمة الصفقة لعرض المحاكاة.</div>
+ <h4>تقييم السيولة التاريخية للأسهم</h4>
+ <div class="tablebox"><table><thead><tr><th>السهم</th><th>آخر قيمة تداول</th><th>متوسط 20 جلسة</th><th>مضاعف النشاط</th><th>جلسات نشطة / 20</th><th>متوسط الصفقات</th><th>مؤشر السيولة /100</th><th>القراءة</th></tr></thead><tbody id="radarRows"></tbody></table></div>
+ <p class="ccs-muted">منهجية الدرجة: قيمة التداول اليومية (30 نقطة)، انتظام الجلسات النشطة (25)، استقرار قيمة التداول (20)، وعدد الصفقات (15). المجموع الخام من 90 ويحوّل إلى 100. لا تدخل فروق الأسعار وعمق دفتر الأوامر في الدرجة لعدم توفرهما في ملفات OHLCV التاريخية. عند غياب عدد الصفقات أو نقص التاريخ، تنخفض موثوقية التقييم أو تظهر البيانات غير كافية.</p>
+ <div class="note">تنبيه مهم: المحاكي لا يتنبأ بسعر التنفيذ ولا يقيس الانزلاق السعري الفعلي. يقدّر فقط حجم الصفقة مقارنة بالنشاط التاريخي وعدد الأيام النظري عند نسبة مشاركة محددة. التنفيذ الحقيقي يتطلب دفتر أوامر حديثاً وبيانات العرض والطلب.</div>
 </section>
 <section id="watch" class="section panel">
  <h3>قائمتي للمراقبة</h3><div class="row"><input id="watchTicker" placeholder="رمز السهم مثل ADI"><input id="watchNote" placeholder="ملاحظة"><button class="primary" id="addWatch">إضافة</button></div>
@@ -126,7 +143,7 @@ small{color:var(--muted)}footer{text-align:center;color:var(--muted);padding:25p
  <div id="newTickerStatus" class="muted"></div><div id="newTickerRows"></div>
  <p><a href="https://www.casablanca-bourse.com/en/market-data/Cours" target="_blank" rel="noopener" style="color:#70e2c0">التحقق من الأسهم والأسعار في الموقع الرسمي</a></p>
 </section>
-</main><footer>BOURSE RADAR MAROC · البيانات المحلية محفوظة على هذا الجهاز</footer>
+</main><footer>BOURSE RADAR MAROC · CCS v1.6 Liquidity & Execution · البيانات المحلية محفوظة على هذا الجهاز</footer>
 <script>
 "use strict";
 const DB_KEY="brm_market_data_v2";
@@ -235,23 +252,54 @@ function renderAnalysis(){
  drawChart(a);
 }
 function drawChart(a){const c=$("priceChart"),ctx=c.getContext("2d"),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);if(!a.length)return;let min=Math.min(...a),max=Math.max(...a);if(max===min)max=min+1;ctx.strokeStyle="#20c997";ctx.lineWidth=3;ctx.beginPath();a.forEach((v,i)=>{let x=20+i*(w-40)/Math.max(1,a.length-1),y=h-20-(v-min)/(max-min)*(h-40);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.fillStyle="#9bb1c1";ctx.font="14px Arial";ctx.fillText(fmt(max),8,16);ctx.fillText(fmt(min),8,h-5)}
+function liquidityMetrics(t){
+ const h=history(t),last=h.at(-1);if(!last)return null;
+ const prev=h.slice(-21,-1),sample=prev.slice(-20),values=sample.map(x=>Math.max(0,Number(x.volume)||0));
+ const avg=values.length?values.reduce((a,b)=>a+b,0)/values.length:0;
+ const active=values.filter(v=>v>0).length,activePct=values.length?active/values.length:0;
+ const positive=values.filter(v=>v>0),meanPos=positive.length?positive.reduce((a,b)=>a+b,0)/positive.length:0;
+ const variance=positive.length?positive.reduce((a,b)=>a+(b-meanPos)**2,0)/positive.length:0;
+ const cv=meanPos>0?Math.sqrt(variance)/meanPos:null;
+ const tradeVals=sample.map(x=>Number(x.trades)||0).filter(x=>x>0),avgTrades=tradeVals.length?tradeVals.reduce((a,b)=>a+b,0)/tradeVals.length:null;
+ const ratio=avg>0?last.volume/avg:null;
+ // Transparent descriptive score: 30 turnover + 25 active sessions + 20 stability + 15 trade count.
+ let turnoverPts=avg<=0?0:Math.min(30,Math.max(0,(Math.log10(avg)-4)*7.5));
+ const activityPts=25*activePct;
+ const stabilityPts=cv===null?0:20/(1+cv);
+ const tradesPts=avgTrades===null?0:Math.min(15,Math.log10(avgTrades+1)*7.5);
+ const raw=turnoverPts+activityPts+stabilityPts+tradesPts;
+ const score=Math.round(raw/90*100);
+ const enough=sample.length>=10&&avg>0;
+ const confidence=sample.length>=20&&avgTrades!==null?'جيدة':sample.length>=10&&avgTrades!==null?'متوسطة':'ضعيفة';
+ return {ticker:t,last,avg,ratio,active,observed:values.length,activePct,avgTrades,cv,score,enough,confidence};
+}
+function liquidityLabel(m){if(!m||!m.enough)return {label:'بيانات غير كافية',cls:'warning'};if(m.score>=75&&m.activePct>=.8)return {label:'نشاط تاريخي منتظم',cls:'positive'};if(m.score>=50)return {label:'سيولة تاريخية متوسطة',cls:'warning'};return {label:'سيولة تاريخية محدودة',cls:'negative'};}
 function renderRadar(){
- const latest=latestByTicker();
- $("radarRows").innerHTML=latest.map(r=>{
-  const h=history(r.ticker),prev=h.slice(-21,-1);
-  const avg=prev.length?prev.reduce((s,x)=>s+x.volume,0)/prev.length:0;
-  const ratio=avg?r.volume/avg:0;
-  const range=(r.high||r.close)-(r.low||r.close);
-  const closePos=range>0?((r.close-(r.low||r.close))/range):0.5;
-  let pressure="متوازن / غير واضح", cls="warning";
-  if(closePos>=0.70){pressure="ميل شرائي تقديري";cls="positive"}
-  else if(closePos<=0.30){pressure="ميل بيعي تقديري";cls="negative"}
-  let signal=ratio>=2?"نشاط استثنائي":ratio>=1.5?"سيولة مرتفعة":ratio>=1.2?"نشاط ملحوظ":ratio>0?"عادي":"غير متاح";
-  if(ratio>=1.5 && closePos>=0.70) pressure="تجميع محتمل (تقديري)";
-  if(ratio>=1.5 && closePos<=0.30) pressure="تصريف محتمل (تقديري)";
-  const badge=ratio>=1.5?`<b class="positive">${signal}</b>`:signal;
-  return `<tr><td><b>${r.ticker}</b><br><small>${esc(r.name)}</small></td><td>${fmt(r.volume,0)}</td><td>${avg?fmt(avg,0):"—"}</td><td>${avg?fmt(ratio,2)+"×":"—"}</td><td>${fmt(closePos*100,0)}%</td><td class="${cls}">${badge}<br><small>${pressure}</small></td></tr>`;
- }).join("")||'<tr><td colspan="6">لا توجد بيانات.</td></tr>';
+ const all=latestByTicker().map(r=>liquidityMetrics(r.ticker)).filter(Boolean);
+ const evaluable=all.filter(m=>m.enough),marketAvg=evaluable.length?evaluable.reduce((a,m)=>a+m.avg,0)/evaluable.length:0;
+ $('liqEvaluated').textContent=evaluable.length;
+ $('liqMarketAvg').textContent=marketAvg?fmt(marketAvg,0):'—';
+ $('liqRegularCount').textContent=evaluable.filter(m=>m.score>=75&&m.activePct>=.8).length;
+ const sel=$('execTicker'),old=sel.value;
+ sel.innerHTML=all.map(m=>`<option value="${esc(m.ticker)}">${esc(m.ticker)} — ${esc(m.last.name)}</option>`).join('');
+ if(all.some(m=>m.ticker===old))sel.value=old;
+ $('radarRows').innerHTML=all.sort((a,b)=>(b.score||0)-(a.score||0)).map(m=>{
+  const label=liquidityLabel(m),activeText=m.observed?`${m.active}/${m.observed}`:'—';
+  const avgTrades=m.avgTrades===null?'غير متاح':fmt(m.avgTrades,0);
+  return `<tr><td><b>${esc(m.ticker)}</b><br><small>${esc(m.last.name)}</small></td><td>${fmt(m.last.volume,0)}</td><td>${m.avg?fmt(m.avg,0):'—'}</td><td>${m.ratio===null?'—':fmt(m.ratio,2)+'×'}</td><td>${activeText}</td><td>${avgTrades}</td><td><b>${m.enough?m.score+'/100':'—'}</b><br><small>موثوقية ${m.confidence}</small></td><td class="${label.cls}">${label.label}</td></tr>`;
+ }).join('')||'<tr><td colspan="8">لا توجد بيانات.</td></tr>';
+ renderExecution();
+}
+function renderExecution(){
+ const t=$('execTicker')?.value,amount=Math.max(0,Number($('execAmount')?.value)||0),part=Number($('execParticipation')?.value)||.1,box=$('executionResult');
+ if(!box)return;const m=liquidityMetrics(t);
+ if(!m){box.textContent='لا توجد بيانات لهذا السهم.';return;}
+ if(!(amount>0)){box.textContent='أدخل قيمة صفقة أكبر من صفر.';return;}
+ if(!(m.avg>0)){box.innerHTML='لا يتوفر متوسط قيمة تداول صالح لهذا السهم. لا يمكن إجراء المحاكاة.';return;}
+ const participation=amount/m.avg*100,days=amount/(m.avg*part),shares=m.last.close>0?amount/m.last.close:null;
+ let risk=participation<=1?'منخفضة نسبياً مقارنة بالنشاط التاريخي':participation<=5?'متوسطة':participation<=10?'مرتفعة':'مرتفعة جداً';
+ let cls=participation<=1?'positive':participation<=5?'warning':'negative';
+ box.innerHTML=`<b>${esc(t)}</b> · آخر سعر ${fmt(m.last.close)} MAD · تاريخ البيانات ${dateFmt(m.last.date)}<br><div class="ccs-grid"><div class="ccs-part"><small>قيمة الصفقة</small><b>${fmt(amount,0)} MAD</b></div><div class="ccs-part"><small>الكمية النظرية</small><b>${shares===null?'—':fmt(shares,0)+' سهم'}</b></div><div class="ccs-part"><small>من متوسط التداول اليومي</small><b>${fmt(participation,2)}%</b></div><div class="ccs-part"><small>أيام نظرية عند مشاركة ${(part*100).toFixed(0)}%</small><b>${fmt(days,1)} يوم</b></div></div><b class="${cls}">عبء الصفقة النسبي: ${risk}</b><br><small>متوسط قيمة التداول المرجعي: ${fmt(m.avg,0)} MAD خلال ${m.observed} جلسة مرصودة. الحساب يفترض ثبات النشاط التاريخي ولا يضمن وجود عروض مقابلة أو تنفيذ الكمية.</small><br><small class="warning">الانزلاق السعري وفارق العرض والطلب وعمق السوق: غير قابل للحساب من هذه البيانات.</small>`;
 }
 // Candle Confidence Score (CCS) v1.0 — descriptive historical scoring only.
 function getCcsHistory(){try{const x=JSON.parse(localStorage.getItem(CCS_HISTORY_KEY)||"[]");return Array.isArray(x)?x:[]}catch{return []}}
@@ -444,5 +492,6 @@ document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelect
 // سحب الرسم أفقياً باللمس أو الفأرة دون التأثير على تمرير الصفحة عمودياً
 (function enableWaveChartPan(){const el=$("waveChartViewport");if(!el)return;let startX=0,startScroll=0,active=false,moved=false;el.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;active=true;moved=false;startX=e.clientX;startScroll=el.scrollLeft;el.classList.add("dragging");try{el.setPointerCapture(e.pointerId)}catch{}});el.addEventListener("pointermove",e=>{if(!active)return;const dx=e.clientX-startX;if(Math.abs(dx)>4)moved=true;if(moved)el.scrollLeft=startScroll-dx});const stop=e=>{if(!active)return;active=false;el.classList.remove("dragging");try{if(e.pointerId!==undefined)el.releasePointerCapture(e.pointerId)}catch{}};el.addEventListener("pointerup",stop);el.addEventListener("pointercancel",stop);el.addEventListener("lostpointercapture",()=>{active=false;el.classList.remove("dragging")});})();
 $("searchStock").oninput=refresh;$("sortMarket").onchange=refresh;$("analysisTicker").onchange=renderAnalysis;$("candleTicker").onchange=renderCandleConfidence;$("waveTicker").onchange=renderWaveRadar;$("waveSensitivity").onchange=renderWaveRadar;$("waveChartRange").onchange=()=>activeWaveProjection&&!activeWaveProjection.error&&drawWaveCandleChart(activeWaveProjection);$("waveZoomIn").onclick=()=>setWaveChartZoom(waveChartZoom+.25);$("waveZoomOut").onclick=()=>setWaveChartZoom(waveChartZoom-.25);$("waveZoomReset").onclick=()=>setWaveChartZoom(1);$("saveWaveSnapshot").onclick=saveWaveSnapshot;$("exportWaveHistory").onclick=exportWaveHistory;
+$("execTicker").onchange=renderExecution;$("execAmount").oninput=renderExecution;$("execParticipation").onchange=renderExecution;
 loadRecords();refresh();(function initSmartTicker(){const sel=$("smartTicker");if(!sel)return;sel.innerHTML=[...new Set(records.map(r=>r.ticker))].sort().map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("");if(sel.options.length)renderSmartRadar();})();$("smartTicker").onchange=renderSmartRadar;$("smartVolumeMode").onchange=renderSmartRadar;
 </script></body></html>
