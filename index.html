@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#071b2c">
-<title>BOURSE RADAR MAROC · CCS v1.6 Liquidity & Execution</title>
+<title>BOURSE RADAR MAROC · CCS v1.6 Elliott Lab</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#071522;--panel:#102638;--panel2:#163247;--text:#eef6fb;--muted:#9bb1c1;--green:#20c997;--red:#ff6b6b;--gold:#ffc857;--line:#28475d}
@@ -27,7 +27,7 @@ small{color:var(--muted)}footer{text-align:center;color:var(--muted);padding:25p
 @media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.value{font-size:18px}.kpis{grid-template-columns:repeat(2,1fr)}.ccs-grid{grid-template-columns:repeat(2,1fr)}}
 </style></head>
 <body>
-<header><div class="wrap"><h1>📡 BOURSE RADAR MAROC</h1><p>رادار بورصة الدار البيضاء · تحليل البيانات التاريخية</p><span class="badge">نسخة محلية · CCS v1.6 · Liquidity & Execution Radar</span>
+<header><div class="wrap"><h1>📡 BOURSE RADAR MAROC</h1><p>رادار بورصة الدار البيضاء · تحليل البيانات التاريخية</p><span class="badge">نسخة محلية · CCS v1.6 · Elliott + Fibonacci Forecast Lab</span>
 <div class="row" style="margin-top:10px">
 <button class="primary" id="officialRefreshBtn" type="button">🔄 طلب تحديث من البورصة</button>
 <a class="tab" style="text-decoration:none" href="https://www.casablanca-bourse.com/en/market-data/Cours" target="_blank" rel="noopener">فتح أسعار البورصة الرسمية</a>
@@ -42,7 +42,7 @@ small{color:var(--muted)}footer{text-align:center;color:var(--muted);padding:25p
 </div>
 <div class="note">الربط الرسمي المتاح هنا: أزرار لفتح صفحات بورصة الدار البيضاء. لا توجد واجهة API عامة مجانية موثقة تتيح للتطبيق جلب الأسعار تلقائياً، كما أن الجلب المباشر من المتصفح قد يُمنع بسبب CORS. افتح صفحة الأسعار الرسمية، نزّل Excel/CSV ثم استورده هنا. زر «طلب تحديث من البورصة» يفتح المصدر الرسمي ولا يجلب الأسعار آلياً؛ التحديث الآلي الحقيقي يحتاج واجهة API أو خدمة رسمية تسمح بالوصول. بيانات الأسعار المنشورة على موقع البورصة متأخرة 15 دقيقة على الأقل. مؤشرات السيولة والضغط تقديرية وليست دفتر أوامر حقيقياً أو توصية استثمارية.</div>
 <nav>
-<button class="tab active" data-tab="market">السوق</button><button class="tab" data-tab="signals">إشارات الأسهم</button><button class="tab" data-tab="import">استيراد CSV / Excel</button><button class="tab" data-tab="analysis">التحليل</button><button class="tab" data-tab="candles">🕯️ الشموع والثقة</button><button class="tab" data-tab="smart">🧠 ذكاء السوق VSA / Wyckoff</button><button class="tab" data-tab="waves">〰️ فيبوناتشي وإليوت</button><button class="tab" data-tab="radar">💧 رادار السيولة والتنفيذ</button><button class="tab" data-tab="watch">قائمتي</button><button class="tab" data-tab="newlist">🆕 الأسهم الجديدة</button>
+<button class="tab active" data-tab="market">السوق</button><button class="tab" data-tab="signals">إشارات الأسهم</button><button class="tab" data-tab="import">استيراد CSV / Excel</button><button class="tab" data-tab="analysis">التحليل</button><button class="tab" data-tab="candles">🕯️ الشموع والثقة</button><button class="tab" data-tab="smart">🧠 ذكاء السوق VSA / Wyckoff</button><button class="tab" data-tab="waves">〰️ فيبوناتشي وإليوت</button><button class="tab" data-tab="radar">رادار السيولة</button><button class="tab" data-tab="watch">قائمتي</button><button class="tab" data-tab="newlist">🆕 الأسهم الجديدة</button>
 </nav>
 <section id="market" class="section active panel">
  <div class="row"><input id="searchStock" placeholder="ابحث برمز السهم أو اسم الشركة"><select id="sortMarket"><option value="date">الأحدث تاريخاً</option><option value="volume">الأعلى قيمة تداول</option><option value="change">أعلى تغير يومي</option><option value="ticker">رمز السهم</option></select></div>
@@ -94,7 +94,7 @@ small{color:var(--muted)}footer{text-align:center;color:var(--muted);padding:25p
  <p class="note">تنبيه: الحجم الكبير مع حركة سعرية ضيقة لا يثبت وحده وجود امتصاص. كما أن حجم التداول اليومي لا يكشف هوية المشتري أو البائع. تصنيفات التجميع والتوزيع فرضيات تحتاج إلى تأكيد لاحق.</p>
 </section>
 <section id="waves" class="section panel">
- <h3>〰️ رادار فيبوناتشي وموجات إليوت · v1.2</h3>
+ <h3>〰️ مختبر فيبوناتشي وموجات إليوت · v1.6</h3>
  <p class="muted">تحليل آلي استرشادي لآخر القمم والقيعان المؤكدة من البيانات التاريخية. يعرض مستويات سعرية وتواريخ جلسات مستقبلية تقديرية، وليس توصية شراء أو بيع.</p>
  <div class="row"><label class="muted">السهم<select id="waveTicker"></select></label><label class="muted">حساسية الموجة<select id="waveSensitivity"><option value="3">3% · حساسة</option><option value="5" selected>5% · متوازنة</option><option value="8">8% · رئيسية</option><option value="10">10% · واسعة</option></select></label></div>
  <div id="waveSummary" class="signalbox">استورد بيانات تاريخية كافية لعرض الموجات.</div>
@@ -108,29 +108,12 @@ small{color:var(--muted)}footer{text-align:center;color:var(--muted);padding:25p
  <h4>موجات إليوت – العدّ الآلي التقريبي</h4><div class="tablebox"><table><thead><tr><th>النقطة</th><th>النوع</th><th>السعر</th><th>تاريخ القمة/القاع</th><th>تاريخ التأكيد</th></tr></thead><tbody id="elliottRows"></tbody></table></div>
  <h4>السيناريوهات المستقبلية والتواريخ المقدرة</h4><div class="tablebox"><table><thead><tr><th>السيناريو</th><th>المستوى السعري</th><th>جلسات تقديرية</th><th>التاريخ التقريبي</th><th>شرط الإلغاء/التأكيد</th></tr></thead><tbody id="forecastRows"></tbody></table></div>
  <div class="row"><button class="primary" id="saveWaveSnapshot">حفظ لقطة التوقع الحالية</button><button id="exportWaveHistory">تصدير سجل التوقعات CSV</button></div>
- <h4>سجل التوقعات السابقة</h4><div class="tablebox"><table><thead><tr><th>تاريخ إنشاء التوقع</th><th>السهم</th><th>الموجة المرجعية</th><th>السعر المرجعي</th><th>هدف السيناريو</th><th>تاريخ الهدف المقدر</th><th>حالة المراجعة</th></tr></thead><tbody id="waveHistoryRows"></tbody></table></div>
+ <h4>سجل التوقعات المجمدة وتقييمها</h4><p class="ccs-muted">كل لقطة تحفظ مرة واحدة ولا يعاد ترقيمها بأثر رجعي. تتم مراجعة الإغلاق الفعلي بعد 5 و10 و21 جلسة من تاريخ إصدار التوقع. لا تعني ملامسة الهدف أن التنفيذ كان ممكناً بالسعر نفسه.</p><div class="tablebox"><table><thead><tr><th>تاريخ الإصدار</th><th>السهم</th><th>العدّ الموجي</th><th>السعر المرجعي</th><th>الهدف</th><th>الإبطال</th><th>5 جلسات</th><th>10 جلسات</th><th>21 جلسة</th><th>الحالة</th></tr></thead><tbody id="waveHistoryRows"></tbody></table></div>
  <p class="note">قواعد التاريخ: التواريخ السابقة مأخوذة من جلسات التداول المستوردة. التواريخ المستقبلية تقديرية وتُحسب بإضافة جلسات عمل من الاثنين إلى الجمعة؛ قد تختلف عن تقويم بورصة الدار البيضاء بسبب العطل والإغلاقات الاستثنائية. لا تُعد القمم والقيعان مؤكدة إلا بعد انعكاس السعر بنسبة الحساسية المختارة. عدّ إليوت آلي تقريبي ويجب عرض العدّ البديل عند اختلاف القراءة.</p>
 </section>
 <section id="radar" class="section panel">
- <h3>💧 رادار السيولة وسهولة التنفيذ · Liquidity & Execution</h3>
- <p class="muted">يفصل بين نشاط التداول التاريخي وسهولة تنفيذ صفقة حالية. جميع النتائج أدناه تقديرات تاريخية وليست دفتر أوامر لحظياً.</p>
- <div class="grid" style="grid-template-columns:repeat(3,1fr)">
-  <div class="card"><div class="label">الأسهم التي أمكن تقييمها</div><div class="value" id="liqEvaluated">—</div></div>
-  <div class="card"><div class="label">متوسط قيمة التداول لآخر 20 جلسة · MAD</div><div class="value" id="liqMarketAvg">—</div></div>
-  <div class="card"><div class="label">أسهم ذات نشاط تاريخي منتظم</div><div class="value" id="liqRegularCount">—</div></div>
- </div>
- <h4>محاكي حجم الصفقة</h4>
- <p class="muted">أدخل قيمة الصفقة المفترضة. نقارنها بمتوسط قيمة التداول اليومي للسهم، ولا نفترض أن كامل هذا المتوسط متاح لك.</p>
- <div class="row">
-  <div><label class="muted" for="execTicker">السهم</label><select id="execTicker"></select></div>
-  <div><label class="muted" for="execAmount">قيمة الصفقة بالدرهم MAD</label><input id="execAmount" type="number" min="1" step="1000" value="50000"></div>
-  <div><label class="muted" for="execParticipation">المشاركة الافتراضية من التداول اليومي</label><select id="execParticipation"><option value="0.05">5% — حذرة</option><option value="0.10" selected>10% — متوسطة</option><option value="0.20">20% — مرتفعة</option></select></div>
- </div>
- <div id="executionResult" class="signalbox">اختر سهماً وأدخل قيمة الصفقة لعرض المحاكاة.</div>
- <h4>تقييم السيولة التاريخية للأسهم</h4>
- <div class="tablebox"><table><thead><tr><th>السهم</th><th>آخر قيمة تداول</th><th>متوسط 20 جلسة</th><th>مضاعف النشاط</th><th>جلسات نشطة / 20</th><th>متوسط الصفقات</th><th>مؤشر السيولة /100</th><th>القراءة</th></tr></thead><tbody id="radarRows"></tbody></table></div>
- <p class="ccs-muted">منهجية الدرجة: قيمة التداول اليومية (30 نقطة)، انتظام الجلسات النشطة (25)، استقرار قيمة التداول (20)، وعدد الصفقات (15). المجموع الخام من 90 ويحوّل إلى 100. لا تدخل فروق الأسعار وعمق دفتر الأوامر في الدرجة لعدم توفرهما في ملفات OHLCV التاريخية. عند غياب عدد الصفقات أو نقص التاريخ، تنخفض موثوقية التقييم أو تظهر البيانات غير كافية.</p>
- <div class="note">تنبيه مهم: المحاكي لا يتنبأ بسعر التنفيذ ولا يقيس الانزلاق السعري الفعلي. يقدّر فقط حجم الصفقة مقارنة بالنشاط التاريخي وعدد الأيام النظري عند نسبة مشاركة محددة. التنفيذ الحقيقي يتطلب دفتر أوامر حديثاً وبيانات العرض والطلب.</div>
+ <h3>رادار السيولة والضغط التقديري</h3><p class="muted">يرصد تضاعف قيمة التداول، وموقع الإغلاق داخل نطاق الجلسة، ويقارن ذلك بمتوسط آخر 20 جلسة.</p>
+ <div class="tablebox"><table><thead><tr><th>السهم</th><th>قيمة آخر جلسة</th><th>متوسط 20 جلسة</th><th>مضاعف السيولة</th><th>موقع الإغلاق</th><th>القراءة التقديرية</th></tr></thead><tbody id="radarRows"></tbody></table></div>
 </section>
 <section id="watch" class="section panel">
  <h3>قائمتي للمراقبة</h3><div class="row"><input id="watchTicker" placeholder="رمز السهم مثل ADI"><input id="watchNote" placeholder="ملاحظة"><button class="primary" id="addWatch">إضافة</button></div>
@@ -143,7 +126,7 @@ small{color:var(--muted)}footer{text-align:center;color:var(--muted);padding:25p
  <div id="newTickerStatus" class="muted"></div><div id="newTickerRows"></div>
  <p><a href="https://www.casablanca-bourse.com/en/market-data/Cours" target="_blank" rel="noopener" style="color:#70e2c0">التحقق من الأسهم والأسعار في الموقع الرسمي</a></p>
 </section>
-</main><footer>BOURSE RADAR MAROC · CCS v1.6 Liquidity & Execution · البيانات المحلية محفوظة على هذا الجهاز</footer>
+</main><footer>BOURSE RADAR MAROC · البيانات المحلية محفوظة على هذا الجهاز</footer>
 <script>
 "use strict";
 const DB_KEY="brm_market_data_v2";
@@ -252,54 +235,23 @@ function renderAnalysis(){
  drawChart(a);
 }
 function drawChart(a){const c=$("priceChart"),ctx=c.getContext("2d"),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);if(!a.length)return;let min=Math.min(...a),max=Math.max(...a);if(max===min)max=min+1;ctx.strokeStyle="#20c997";ctx.lineWidth=3;ctx.beginPath();a.forEach((v,i)=>{let x=20+i*(w-40)/Math.max(1,a.length-1),y=h-20-(v-min)/(max-min)*(h-40);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();ctx.fillStyle="#9bb1c1";ctx.font="14px Arial";ctx.fillText(fmt(max),8,16);ctx.fillText(fmt(min),8,h-5)}
-function liquidityMetrics(t){
- const h=history(t),last=h.at(-1);if(!last)return null;
- const prev=h.slice(-21,-1),sample=prev.slice(-20),values=sample.map(x=>Math.max(0,Number(x.volume)||0));
- const avg=values.length?values.reduce((a,b)=>a+b,0)/values.length:0;
- const active=values.filter(v=>v>0).length,activePct=values.length?active/values.length:0;
- const positive=values.filter(v=>v>0),meanPos=positive.length?positive.reduce((a,b)=>a+b,0)/positive.length:0;
- const variance=positive.length?positive.reduce((a,b)=>a+(b-meanPos)**2,0)/positive.length:0;
- const cv=meanPos>0?Math.sqrt(variance)/meanPos:null;
- const tradeVals=sample.map(x=>Number(x.trades)||0).filter(x=>x>0),avgTrades=tradeVals.length?tradeVals.reduce((a,b)=>a+b,0)/tradeVals.length:null;
- const ratio=avg>0?last.volume/avg:null;
- // Transparent descriptive score: 30 turnover + 25 active sessions + 20 stability + 15 trade count.
- let turnoverPts=avg<=0?0:Math.min(30,Math.max(0,(Math.log10(avg)-4)*7.5));
- const activityPts=25*activePct;
- const stabilityPts=cv===null?0:20/(1+cv);
- const tradesPts=avgTrades===null?0:Math.min(15,Math.log10(avgTrades+1)*7.5);
- const raw=turnoverPts+activityPts+stabilityPts+tradesPts;
- const score=Math.round(raw/90*100);
- const enough=sample.length>=10&&avg>0;
- const confidence=sample.length>=20&&avgTrades!==null?'جيدة':sample.length>=10&&avgTrades!==null?'متوسطة':'ضعيفة';
- return {ticker:t,last,avg,ratio,active,observed:values.length,activePct,avgTrades,cv,score,enough,confidence};
-}
-function liquidityLabel(m){if(!m||!m.enough)return {label:'بيانات غير كافية',cls:'warning'};if(m.score>=75&&m.activePct>=.8)return {label:'نشاط تاريخي منتظم',cls:'positive'};if(m.score>=50)return {label:'سيولة تاريخية متوسطة',cls:'warning'};return {label:'سيولة تاريخية محدودة',cls:'negative'};}
 function renderRadar(){
- const all=latestByTicker().map(r=>liquidityMetrics(r.ticker)).filter(Boolean);
- const evaluable=all.filter(m=>m.enough),marketAvg=evaluable.length?evaluable.reduce((a,m)=>a+m.avg,0)/evaluable.length:0;
- $('liqEvaluated').textContent=evaluable.length;
- $('liqMarketAvg').textContent=marketAvg?fmt(marketAvg,0):'—';
- $('liqRegularCount').textContent=evaluable.filter(m=>m.score>=75&&m.activePct>=.8).length;
- const sel=$('execTicker'),old=sel.value;
- sel.innerHTML=all.map(m=>`<option value="${esc(m.ticker)}">${esc(m.ticker)} — ${esc(m.last.name)}</option>`).join('');
- if(all.some(m=>m.ticker===old))sel.value=old;
- $('radarRows').innerHTML=all.sort((a,b)=>(b.score||0)-(a.score||0)).map(m=>{
-  const label=liquidityLabel(m),activeText=m.observed?`${m.active}/${m.observed}`:'—';
-  const avgTrades=m.avgTrades===null?'غير متاح':fmt(m.avgTrades,0);
-  return `<tr><td><b>${esc(m.ticker)}</b><br><small>${esc(m.last.name)}</small></td><td>${fmt(m.last.volume,0)}</td><td>${m.avg?fmt(m.avg,0):'—'}</td><td>${m.ratio===null?'—':fmt(m.ratio,2)+'×'}</td><td>${activeText}</td><td>${avgTrades}</td><td><b>${m.enough?m.score+'/100':'—'}</b><br><small>موثوقية ${m.confidence}</small></td><td class="${label.cls}">${label.label}</td></tr>`;
- }).join('')||'<tr><td colspan="8">لا توجد بيانات.</td></tr>';
- renderExecution();
-}
-function renderExecution(){
- const t=$('execTicker')?.value,amount=Math.max(0,Number($('execAmount')?.value)||0),part=Number($('execParticipation')?.value)||.1,box=$('executionResult');
- if(!box)return;const m=liquidityMetrics(t);
- if(!m){box.textContent='لا توجد بيانات لهذا السهم.';return;}
- if(!(amount>0)){box.textContent='أدخل قيمة صفقة أكبر من صفر.';return;}
- if(!(m.avg>0)){box.innerHTML='لا يتوفر متوسط قيمة تداول صالح لهذا السهم. لا يمكن إجراء المحاكاة.';return;}
- const participation=amount/m.avg*100,days=amount/(m.avg*part),shares=m.last.close>0?amount/m.last.close:null;
- let risk=participation<=1?'منخفضة نسبياً مقارنة بالنشاط التاريخي':participation<=5?'متوسطة':participation<=10?'مرتفعة':'مرتفعة جداً';
- let cls=participation<=1?'positive':participation<=5?'warning':'negative';
- box.innerHTML=`<b>${esc(t)}</b> · آخر سعر ${fmt(m.last.close)} MAD · تاريخ البيانات ${dateFmt(m.last.date)}<br><div class="ccs-grid"><div class="ccs-part"><small>قيمة الصفقة</small><b>${fmt(amount,0)} MAD</b></div><div class="ccs-part"><small>الكمية النظرية</small><b>${shares===null?'—':fmt(shares,0)+' سهم'}</b></div><div class="ccs-part"><small>من متوسط التداول اليومي</small><b>${fmt(participation,2)}%</b></div><div class="ccs-part"><small>أيام نظرية عند مشاركة ${(part*100).toFixed(0)}%</small><b>${fmt(days,1)} يوم</b></div></div><b class="${cls}">عبء الصفقة النسبي: ${risk}</b><br><small>متوسط قيمة التداول المرجعي: ${fmt(m.avg,0)} MAD خلال ${m.observed} جلسة مرصودة. الحساب يفترض ثبات النشاط التاريخي ولا يضمن وجود عروض مقابلة أو تنفيذ الكمية.</small><br><small class="warning">الانزلاق السعري وفارق العرض والطلب وعمق السوق: غير قابل للحساب من هذه البيانات.</small>`;
+ const latest=latestByTicker();
+ $("radarRows").innerHTML=latest.map(r=>{
+  const h=history(r.ticker),prev=h.slice(-21,-1);
+  const avg=prev.length?prev.reduce((s,x)=>s+x.volume,0)/prev.length:0;
+  const ratio=avg?r.volume/avg:0;
+  const range=(r.high||r.close)-(r.low||r.close);
+  const closePos=range>0?((r.close-(r.low||r.close))/range):0.5;
+  let pressure="متوازن / غير واضح", cls="warning";
+  if(closePos>=0.70){pressure="ميل شرائي تقديري";cls="positive"}
+  else if(closePos<=0.30){pressure="ميل بيعي تقديري";cls="negative"}
+  let signal=ratio>=2?"نشاط استثنائي":ratio>=1.5?"سيولة مرتفعة":ratio>=1.2?"نشاط ملحوظ":ratio>0?"عادي":"غير متاح";
+  if(ratio>=1.5 && closePos>=0.70) pressure="تجميع محتمل (تقديري)";
+  if(ratio>=1.5 && closePos<=0.30) pressure="تصريف محتمل (تقديري)";
+  const badge=ratio>=1.5?`<b class="positive">${signal}</b>`:signal;
+  return `<tr><td><b>${r.ticker}</b><br><small>${esc(r.name)}</small></td><td>${fmt(r.volume,0)}</td><td>${avg?fmt(avg,0):"—"}</td><td>${avg?fmt(ratio,2)+"×":"—"}</td><td>${fmt(closePos*100,0)}%</td><td class="${cls}">${badge}<br><small>${pressure}</small></td></tr>`;
+ }).join("")||'<tr><td colspan="6">لا توجد بيانات.</td></tr>';
 }
 // Candle Confidence Score (CCS) v1.0 — descriptive historical scoring only.
 function getCcsHistory(){try{const x=JSON.parse(localStorage.getItem(CCS_HISTORY_KEY)||"[]");return Array.isArray(x)?x:[]}catch{return []}}
@@ -418,7 +370,52 @@ function saveWaveHistory(a){localStorage.setItem(WAVE_HISTORY_KEY,JSON.stringify
 function addTradingSessions(date,n){let d=new Date(date+"T12:00:00Z"),count=0;while(count<n){d.setUTCDate(d.getUTCDate()+1);const day=d.getUTCDay();if(day!==0&&day!==6)count++;}return d.toISOString().slice(0,10)}
 function confirmedPivots(h,threshold){if(h.length<8)return [];let piv=[],extI=0,trend=0;for(let i=1;i<h.length;i++){if(trend===0){const move=pct(h[i].close,h[extI].close);if(Math.abs(move)>=threshold){trend=move>0?1:-1;extI=i;}}else if(trend===1){if(h[i].high>h[extI].high)extI=i;const rev=pct(h[extI].high,h[i].low||h[i].close);if(rev>=threshold){piv.push({i:extI,type:"قمة",price:h[extI].high||h[extI].close,date:h[extI].date,confirmedAt:h[i].date});trend=-1;extI=i;}}else{if((h[i].low||h[i].close)<(h[extI].low||h[extI].close))extI=i;const base=h[extI].low||h[extI].close,rev=pct(h[i].high||h[i].close,base);if(rev>=threshold){piv.push({i:extI,type:"قاع",price:base,date:h[extI].date,confirmedAt:h[i].date});trend=1;extI=i;}}}if(trend===1&&extI<h.length-1)piv.push({i:extI,type:"قمة غير مؤكدة",price:h[extI].high||h[extI].close,date:h[extI].date,confirmedAt:"بانتظار الانعكاس"});else if(trend===-1&&extI<h.length-1)piv.push({i:extI,type:"قاع غير مؤكد",price:h[extI].low||h[extI].close,date:h[extI].date,confirmedAt:"بانتظار الانعكاس"});return piv.filter((x,i,a)=>i===0||x.i!==a[i-1].i)}
 function median(a){if(!a.length)return 5;const b=[...a].sort((x,y)=>x-y),m=Math.floor(b.length/2);return b.length%2?b[m]:(b[m-1]+b[m])/2}
-function waveProjection(t){const h=history(t);if(h.length<30)return {error:"نحتاج 30 جلسة تاريخية على الأقل. يفضّل توفر سنة إلى ثلاث سنوات من البيانات."};const threshold=Number($("waveSensitivity").value||5),p=confirmedPivots(h,threshold),confirmed=p.filter(x=>!x.type.includes("غير مؤكدة"));if(confirmed.length<2)return {error:"لم يتم العثور على قمتين/قاعين مؤكدين كافيين. جرّب حساسية 3% أو استورد تاريخاً أطول."};const a=confirmed.at(-2),b=confirmed.at(-1),last=h.at(-1),up=b.price>a.price,range=Math.abs(b.price-a.price),dir=up?1:-1;if(!range)return {error:"مدى الموجة غير كافٍ للحساب."};const durations=[];for(let i=1;i<confirmed.length;i++)durations.push(confirmed[i].i-confirmed[i-1].i);const swing=Math.max(2,Math.round(median(durations.slice(-8))));const fibs=[.382,.5,.618].map(r=>({ratio:r,price:up?b.price-range*r:b.price+range*r,kind:"تصحيح",date:b.date}));const ext=[1.272,1.618].map(r=>({ratio:r,price:up?a.price+range*r:a.price-range*r,kind:"امتداد",date:b.date}));const future=[{name:"استمرار الموجة",price:ext[0].price,sessions:swing,date:addTradingSessions(last.date,swing),condition:up?"يبقى السيناريو قائماً ما دام القاع المرجعي صامداً":"يبقى السيناريو قائماً ما دامت القمة المرجعية صامدة"},{name:"امتداد أوسع",price:ext[1].price,sessions:swing*2,date:addTradingSessions(last.date,swing*2),condition:"يتطلب استمرار الزخم وتأكيد قمم/قيعان جديدة"},{name:"تصحيح متوسط 50%",price:fibs[1].price,sessions:Math.max(2,Math.round(swing/2)),date:addTradingSessions(last.date,Math.max(2,Math.round(swing/2))),condition:"يتطلب وصول السعر إلى منطقة التصحيح؛ لا يعني انعكاساً مؤكداً"}];return {ticker:t,h,last,a,b,up,range,dir,pivots:confirmed.slice(-8),fibs,ext,future,swing,threshold};}
+function detectElliottImpulse(pivots){
+ const isHigh=p=>String(p.type).includes("قمة"), isLow=p=>String(p.type).includes("قاع");
+ let best=null;
+ for(let i=0;i<=pivots.length-6;i++){
+  const q=pivots.slice(i,i+6),v=q.map(p=>p.price);
+  const bull=q.every((p,j)=>j%2===0?isLow(p):isHigh(p));
+  const bear=q.every((p,j)=>j%2===0?isHigh(p):isLow(p));
+  if(bull){
+   const [l0,h1,l2,h3,l4,h5]=v,w1=h1-l0,w3=h3-l2,w5=h5-l4;
+   const valid=l2>l0 && h3>h1 && l4>h1 && h5>h3 && w3>0 && w3>=Math.min(w1,w5);
+   if(valid)best={direction:1,label:"اندفاع صاعد 1–5",points:q,index:i,waveLengths:[w1,w3,w5],start:l0,end:h5,invalidation:l4};
+  }
+  if(bear){
+   const [h0,l1,h2,l3,h4,l5]=v,w1=h0-l1,w3=h2-l3,w5=h4-l5;
+   const valid=l3<l1 && h2<h0 && h4<l1 && l5<l3 && w3>0 && w3>=Math.min(w1,w5);
+   if(valid)best={direction:-1,label:"اندفاع هابط 1–5",points:q,index:i,waveLengths:[w1,w3,w5],start:h0,end:l5,invalidation:h4};
+  }
+ }
+ if(!best)return null;
+ const after=pivots.slice(best.index+6,best.index+9);
+ if(after.length===3){
+  const expected=best.direction===1?["قاع","قمة","قاع"]:["قمة","قاع","قمة"];
+  if(after.every((p,i)=>String(p.type).includes(expected[i])))best.correction={label:"تصحيح ABC مرصود مبدئياً",points:after};
+ }
+ return best;
+}
+function waveProjection(t){
+ const h=history(t);if(h.length<30)return {error:"نحتاج 30 جلسة تاريخية على الأقل. يفضّل توفر سنة إلى ثلاث سنوات من البيانات."};
+ const threshold=Number($("waveSensitivity").value||5),p=confirmedPivots(h,threshold),confirmed=p.filter(x=>!x.type.includes("غير مؤكدة"));
+ if(confirmed.length<2)return {error:"لم يتم العثور على قمتين/قاعين مؤكدين كافيين. جرّب حساسية 3% أو استورد تاريخاً أطول."};
+ const a=confirmed.at(-2),b=confirmed.at(-1),last=h.at(-1),up=b.price>a.price,range=Math.abs(b.price-a.price),dir=up?1:-1;
+ if(!range)return {error:"مدى الموجة غير كافٍ للحساب."};
+ const durations=[];for(let i=1;i<confirmed.length;i++)durations.push(confirmed[i].i-confirmed[i-1].i);
+ const swing=Math.max(2,Math.round(median(durations.slice(-8))));
+ const fibs=[.236,.382,.5,.618,.786].map(r=>({ratio:r,price:up?b.price-range*r:b.price+range*r,kind:"تصحيح",date:b.date}));
+ const ext=[1.272,1.618].map(r=>({ratio:r,price:up?a.price+range*r:a.price-range*r,kind:"امتداد",date:b.date}));
+ const impulse=detectElliottImpulse(confirmed);
+ let future=[];
+ if(impulse){
+  const total=Math.abs(impulse.end-impulse.start),correctionDir=-impulse.direction;
+  future=[.382,.5,.618].map((r,i)=>({name:`تصحيح ABC · ${Math.round(r*1000)/10}%`,price:impulse.end+correctionDir*total*r,sessions:Math.max(5,Math.round(swing*(i+1))),date:addTradingSessions(last.date,Math.max(5,Math.round(swing*(i+1)))),condition:impulse.direction===1?`سيناريو تصحيح؛ يلغى إذا تجاوز السعر قمة الموجة الخامسة ${fmt(impulse.end)}`:`سيناريو ارتداد؛ يلغى إذا كسر السعر قاع الموجة الخامسة ${fmt(impulse.end)}`,invalidation:impulse.end,scenarioDirection:correctionDir}));
+ }else{
+  future=[{name:"امتداد مرجعي 1.272",price:ext[0].price,sessions:swing,date:addTradingSessions(last.date,swing),condition:"سيناريو فيبوناتشي فقط؛ لم يكتمل عدّ اندفاعي Elliott صالح"},{name:"امتداد مرجعي 1.618",price:ext[1].price,sessions:swing*2,date:addTradingSessions(last.date,swing*2),condition:"سيناريو فيبوناتشي فقط؛ لم يكتمل عدّ اندفاعي Elliott صالح"},{name:"تصحيح 50%",price:fibs[2].price,sessions:Math.max(2,Math.round(swing/2)),date:addTradingSessions(last.date,Math.max(2,Math.round(swing/2))),condition:"مستوى مرجعي لا يمثل توقع Elliott مؤكداً"}];
+ }
+ return {ticker:t,h,last,a,b,up,range,dir,pivots:confirmed.slice(-12),fibs,ext,future,swing,threshold,impulse};
+}
 let activeWaveProjection=null;
 let waveChartZoom=1;
 function setWaveChartZoom(value){waveChartZoom=Math.max(.75,Math.min(3,Math.round(value*4)/4));const label=$("waveZoomLabel");if(label)label.textContent=Math.round(waveChartZoom*100)+"%";if(activeWaveProjection&&!activeWaveProjection.error)drawWaveCandleChart(activeWaveProjection);}
@@ -432,7 +429,7 @@ function drawWaveCandleChart(x){
  const choice=$("waveChartRange")?.value||"120",count=choice==="all"?x.h.length:Number(choice),data=x.h.slice(-count),offset=x.h.length-data.length;
  const futureSlots=Math.max(24,Math.min(60,Math.ceil(x.swing*2.5))),plotW=W-pad.l-pad.r,plotH=H-pad.t-pad.b,total=data.length+futureSlots;
  const slot=plotW/total,bodyW=Math.max(3,Math.min(11,slot*.62));
- const piv=x.pivots.filter(p=>p.i>=offset),prices=data.flatMap(r=>[r.high||r.close,r.low||r.close,r.close]);
+ const chartPiv=(x.impulse?[...x.impulse.points,...(x.impulse.correction?.points||[])]:x.pivots),piv=chartPiv.filter(p=>p.i>=offset),prices=data.flatMap(r=>[r.high||r.close,r.low||r.close,r.close]);
  const levels=[...x.fibs,...x.ext];levels.forEach(z=>prices.push(z.price));x.future.forEach(z=>prices.push(z.price));
  let min=Math.min(...prices),max=Math.max(...prices);if(max===min){max+=1;min-=1}const margin=(max-min)*.09;min-=margin;max+=margin;
  const y=v=>pad.t+(max-v)/(max-min)*plotH,xi=i=>pad.l+(i+.5)*slot;
@@ -443,7 +440,7 @@ function drawWaveCandleChart(x){
  // Fibonacci horizontal levels
  levels.forEach(f=>{const yy=y(f.price);ctx.save();ctx.setLineDash(f.kind==="امتداد"?[7,5]:[4,4]);ctx.strokeStyle="#ffc857";ctx.lineWidth=f.kind==="تصحيح"?1.5:1.2;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(W-pad.r+10,yy);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#ffe09a";ctx.textAlign="left";ctx.font="12px Arial";ctx.fillText(`${(f.ratio*100).toFixed(1)}% ${fmt(f.price)}`,W-pad.r+16,yy-4);ctx.restore()});
  // Elliott pivot polyline and labels
- if(piv.length){ctx.strokeStyle="#63b3ed";ctx.lineWidth=2.5;ctx.beginPath();piv.forEach((p,i)=>{const xx=xi(p.i-offset),yy=y(p.price);i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)});ctx.stroke();const labs=["1","2","3","4","5","A","B","C"];piv.forEach((p,i)=>{const xx=xi(p.i-offset),yy=y(p.price),lab=labs[Math.max(0,labs.length-piv.length+i)];ctx.fillStyle="#63b3ed";ctx.beginPath();ctx.arc(xx,yy,5,0,Math.PI*2);ctx.fill();ctx.font="bold 15px Arial";ctx.textAlign="center";ctx.fillText(lab,xx,yy+(p.type.includes("قاع")?22:-12));ctx.font="10px Arial";ctx.fillStyle="#b8dfff";ctx.fillText(dateFmt(p.date),xx,Math.max(13,Math.min(H-25,yy+(p.type.includes("قاع")?36:-25))))})}
+ if(piv.length){ctx.strokeStyle="#63b3ed";ctx.lineWidth=2.5;ctx.beginPath();piv.forEach((p,i)=>{const xx=xi(p.i-offset),yy=y(p.price);i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)});ctx.stroke();const labs=x.impulse?["0","1","2","3","4","5","A","B","C"]:["1","2","3","4","5","A","B","C"];piv.forEach((p,i)=>{const xx=xi(p.i-offset),yy=y(p.price),lab=labs[Math.min(labs.length-1,i)];ctx.fillStyle="#63b3ed";ctx.beginPath();ctx.arc(xx,yy,5,0,Math.PI*2);ctx.fill();ctx.font="bold 15px Arial";ctx.textAlign="center";ctx.fillText(lab,xx,yy+(p.type.includes("قاع")?22:-12));ctx.font="10px Arial";ctx.fillStyle="#b8dfff";ctx.fillText(dateFmt(p.date),xx,Math.max(13,Math.min(H-25,yy+(p.type.includes("قاع")?36:-25))))})}
  // last close reference
  const lastX=xi(data.length-1),lastY=y(x.last.close);ctx.strokeStyle="#eef6fb";ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(pad.l,lastY);ctx.lineTo(W-pad.r+8,lastY);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#eef6fb";ctx.textAlign="left";ctx.font="bold 12px Arial";ctx.fillText(`آخر إغلاق ${fmt(x.last.close)}`,W-pad.r+16,lastY+15);
  // forecast paths, anchored at last close, mapped to future session/date positions
@@ -454,10 +451,43 @@ function drawWaveCandleChart(x){
  caption.textContent=`${x.ticker} · ${data.length} جلسة معروضة من ${dateFmt(data[0].date)} إلى ${dateFmt(data.at(-1).date)}. القمم والقيعان الزرقاء مؤكدة وفق حساسية ${x.threshold}%. مستويات فيبوناتشي بالذهبي. خطوط المستقبل سيناريوهات تقديرية وليست أسعاراً أو تواريخ مؤكدة.`;
  if(viewport){const newMax=Math.max(0,viewport.scrollWidth-viewport.clientWidth);viewport.scrollLeft=newMax*oldRatio;}
 }
-function renderWaveRadar(){const t=$("waveTicker")?.value;if(!t)return;const x=waveProjection(t);activeWaveProjection=x;if(x.error){$("waveSummary").textContent=x.error;$("fibRows").innerHTML="";$("elliottRows").innerHTML="";$("forecastRows").innerHTML="";renderWaveHistory();return;}const trend=x.up?"موجة صاعدة مرجعية":"موجة هابطة مرجعية";$("waveSummary").innerHTML=`<b>${esc(t)}</b> · ${trend}<br>آخر إغلاق: <b>${fmt(x.last.close)} MAD</b> بتاريخ <b>${dateFmt(x.last.date)}</b><br>الموجة المرجعية: ${x.a.type} ${fmt(x.a.price)} (${dateFmt(x.a.date)}) ← ${x.b.type} ${fmt(x.b.price)} (${dateFmt(x.b.date)})<br>تأكيد آخر نقطة: ${dateFmt(x.b.confirmedAt)} · حساسية ZigZag: ${x.threshold}% · متوسط طول التأرجح: ${x.swing} جلسات تقريباً.`;$("fibRows").innerHTML=[...x.fibs,...x.ext].map(f=>`<tr><td>${(f.ratio*100).toFixed(1)}%</td><td>${fmt(f.price)} MAD</td><td>${dateFmt(f.date)}</td><td>${f.kind}</td></tr>`).join("");const labels=["1","2","3","4","5","A","B","C"];$("elliottRows").innerHTML=x.pivots.map((p,i)=>`<tr><td>${labels[Math.max(0,labels.length-x.pivots.length+i)]}</td><td>${p.type}</td><td>${fmt(p.price)}</td><td>${dateFmt(p.date)}</td><td>${dateFmt(p.confirmedAt)}</td></tr>`).join("");$("forecastRows").innerHTML=x.future.map(f=>`<tr><td>${f.name}</td><td>${fmt(f.price)} MAD</td><td>${f.sessions}</td><td>${dateFmt(f.date)}</td><td>${f.condition}</td></tr>`).join("");drawWaveCandleChart(x);renderWaveHistory();}
-function renderWaveHistory(){const a=getWaveHistory().slice().reverse();$("waveHistoryRows").innerHTML=a.map(x=>`<tr><td>${dateFmt(x.createdDate)}</td><td>${esc(x.ticker)}</td><td>${esc(x.reference||"—")}</td><td>${fmt(x.referencePrice)}</td><td>${fmt(x.targetPrice)}</td><td>${dateFmt(x.targetDate)}</td><td>${esc(x.status||"بانتظار المراجعة")}</td></tr>`).join("")||'<tr><td colspan="7">لا توجد توقعات محفوظة بعد.</td></tr>'}
-function saveWaveSnapshot(){const x=activeWaveProjection;if(!x||x.error){alert("لا توجد توقعات كافية لحفظها.");return;}const old=getWaveHistory(),stamp=new Date().toISOString(),ref=`${x.a.type} ${dateFmt(x.a.date)} → ${x.b.type} ${dateFmt(x.b.date)}`;for(const f of x.future){old.push({id:`${x.ticker}|${x.last.date}|${f.name}`,ticker:x.ticker,createdAt:stamp,createdDate:new Date().toISOString().slice(0,10),reference:ref,referencePrice:x.last.close,targetName:f.name,targetPrice:f.price,targetDate:f.date,referenceDate:x.last.date,status:"بانتظار المراجعة",sensitivity:x.threshold});}saveWaveHistory(old);renderWaveHistory();alert("تم حفظ السيناريوهات والتواريخ الحالية في السجل.")}
-function exportWaveHistory(){const rows=getWaveHistory();if(!rows.length){alert("لا يوجد سجل لتصديره.");return;}const cols=["ticker","createdDate","reference","referencePrice","targetName","targetPrice","targetDate","referenceDate","status","sensitivity"];const csv="\uFEFF"+cols.join(";")+"\n"+rows.map(r=>cols.map(k=>'"'+String(r[k]??"").replace(/"/g,'""')+'"').join(";")).join("\n");const a=document.createElement("a"),u=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.href=u;a.download="BRM_wave_forecast_history.csv";a.click();URL.revokeObjectURL(u)}
+function renderWaveRadar(){
+ const t=$("waveTicker")?.value;if(!t)return;const x=waveProjection(t);activeWaveProjection=x;
+ if(x.error){$("waveSummary").textContent=x.error;$("fibRows").innerHTML="";$("elliottRows").innerHTML="";$("forecastRows").innerHTML="";renderWaveHistory();return;}
+ const trend=x.impulse?x.impulse.label:(x.up?"تأرجح مرجعي صاعد":"تأرجح مرجعي هابط");
+ const countText=x.impulse?`<br><b>فحص Elliott:</b> <span class="positive">${esc(x.impulse.label)} · اجتاز القواعد البنيوية المبسطة</span>${x.impulse.correction?`<br><b>التصحيح:</b> ${esc(x.impulse.correction.label)}`:"<br><b>التصحيح ABC:</b> لم يكتمل/لم يتأكد بعد."}`:"<br><b>فحص Elliott:</b> لم يتم العثور على اندفاع خماسي يستوفي القواعد؛ تُعرض مستويات Fibonacci مرجعية فقط.";
+ $("waveSummary").innerHTML=`<b>${esc(t)}</b> · ${trend}<br>آخر إغلاق: <b>${fmt(x.last.close)} MAD</b> بتاريخ <b>${dateFmt(x.last.date)}</b><br>آخر تأرجح: ${x.a.type} ${fmt(x.a.price)} (${dateFmt(x.a.date)}) ← ${x.b.type} ${fmt(x.b.price)} (${dateFmt(x.b.date)})<br>تأكيد آخر نقطة: ${dateFmt(x.b.confirmedAt)} · حساسية ZigZag: ${x.threshold}% · متوسط طول التأرجح: ${x.swing} جلسات تقريباً.${countText}`;
+ $("fibRows").innerHTML=[...x.fibs,...x.ext].map(f=>`<tr><td>${(f.ratio*100).toFixed(1)}%</td><td>${fmt(f.price)} MAD</td><td>${dateFmt(f.date)}</td><td>${f.kind}</td></tr>`).join("");
+ const waveLabels=["0","1","2","3","4","5"];
+ $("elliottRows").innerHTML=x.impulse?x.impulse.points.map((p,i)=>`<tr><td>${waveLabels[i]}</td><td>${p.type}</td><td>${fmt(p.price)}</td><td>${dateFmt(p.date)}</td><td>${dateFmt(p.confirmedAt)}</td></tr>`).join("")+(x.impulse.correction?x.impulse.correction.points.map((p,i)=>`<tr><td>${["A","B","C"][i]}</td><td>${p.type}</td><td>${fmt(p.price)}</td><td>${dateFmt(p.date)}</td><td>${dateFmt(p.confirmedAt)}</td></tr>`).join("") : "") : x.pivots.map((p,i)=>`<tr><td>نقطة ${i+1}</td><td>${p.type}</td><td>${fmt(p.price)}</td><td>${dateFmt(p.date)}</td><td>${dateFmt(p.confirmedAt)}</td></tr>`).join("");
+ $("forecastRows").innerHTML=x.future.map(f=>`<tr><td>${f.name}</td><td>${fmt(f.price)} MAD</td><td>${f.sessions}</td><td>${dateFmt(f.date)}</td><td>${f.condition}</td></tr>`).join("");
+ drawWaveCandleChart(x);evaluateWaveHistory(t);renderWaveHistory();
+}
+function renderWaveHistory(){
+ const a=getWaveHistory().slice().reverse();
+ const cell=(r,n)=>{const e=r.evaluations?.[String(n)];return e?(e.status==="target"?`<span class="positive">هدف ${fmt(e.close)}</span>`:e.status==="invalidated"?`<span class="negative">إبطال</span>`:`${fmt(e.close)} · ${e.returnPct>=0?"+":""}${Number(e.returnPct).toFixed(2)}%`):"بانتظار"};
+ $("waveHistoryRows").innerHTML=a.map(r=>`<tr><td>${dateFmt(r.createdDate)}</td><td>${esc(r.ticker)}</td><td>${esc(r.reference||"—")}</td><td>${fmt(r.referencePrice)}</td><td>${fmt(r.targetPrice)}</td><td>${fmt(r.invalidationPrice||0)}</td><td>${cell(r,5)}</td><td>${cell(r,10)}</td><td>${cell(r,21)}</td><td>${esc(r.status||"بانتظار المراجعة")}</td></tr>`).join("")||'<tr><td colspan="10">لا توجد توقعات محفوظة بعد.</td></tr>';
+}
+function evaluateWaveHistory(ticker){
+ const h=getWaveHistory();let changed=false;
+ for(const r of h){if(ticker&&r.ticker!==ticker)continue;const rows=history(r.ticker),start=rows.findIndex(z=>z.date===r.referenceDate);if(start<0)continue;
+  r.evaluations=r.evaluations||{};
+  [5,10,21].forEach(n=>{if(r.evaluations[String(n)]||start+n>=rows.length)return;const close=rows[start+n].close,dir=Number(r.direction||0),hit=dir&&((dir>0&&close>=r.targetPrice)||(dir<0&&close<=r.targetPrice));const invalid=dir&&((dir>0&&close<=r.invalidationPrice)||(dir<0&&close>=r.invalidationPrice));r.evaluations[String(n)]={date:rows[start+n].date,close,returnPct:(close/r.referencePrice-1)*100,status:hit?"target":invalid?"invalidated":"reviewed"};changed=true;});
+  const completed=[5,10,21].filter(n=>r.evaluations[String(n)]).length;r.status=completed===3?"اكتمل تقييم 5/10/21":"قيد التقييم";
+ }
+ if(changed)saveWaveHistory(h);
+}
+function saveWaveSnapshot(){
+ const x=activeWaveProjection;if(!x||x.error){alert("لا توجد بيانات كافية لحفظ التوقع.");return;}
+ if(!x.impulse){alert("لم يُكتشف اندفاع Elliott خماسي يستوفي القواعد. لم نحفظ توقعاً موجياً؛ يمكن متابعة مستويات Fibonacci المرجعية فقط.");return;}
+ const old=getWaveHistory(),stamp=new Date().toISOString(),ref=`${x.impulse.label} · ${x.impulse.points.map(p=>dateFmt(p.date)).join(" / ")}`;
+ let added=0;
+ for(const f of x.future){const id=`${x.ticker}|${x.last.date}|${f.name}|${x.threshold}`;if(old.some(z=>z.id===id))continue;
+  old.push({id,ticker:x.ticker,createdAt:stamp,createdDate:new Date().toISOString().slice(0,10),reference:ref,referencePrice:x.last.close,targetName:f.name,targetPrice:f.price,targetDate:f.date,referenceDate:x.last.date,invalidationPrice:f.invalidation??x.impulse.end,direction:f.scenarioDirection??(-x.impulse.direction),status:"بانتظار المراجعة",sensitivity:x.threshold,method:"Elliott-Impulse-ABC-Fibonacci-v1",evaluations:{},frozen:true});added++;
+ }
+ saveWaveHistory(old);renderWaveHistory();alert(added?`تم تجميد ${added} سيناريوهات. لن تتغير هذه اللقطات عند تحديث الرسم؛ ستُراجع بعد 5 و10 و21 جلسة.`:"هذه السيناريوهات محفوظة سابقاً؛ لم تتم إضافة نسخ مكررة.");
+}
+function exportWaveHistory(){const rows=getWaveHistory();if(!rows.length){alert("لا يوجد سجل لتصديره.");return;}const cols=["ticker","createdDate","reference","referencePrice","targetName","targetPrice","targetDate","referenceDate","invalidationPrice","direction","status","sensitivity","method","evaluations"];const csv="\uFEFF"+cols.join(";")+"\n"+rows.map(r=>cols.map(k=>'"'+String(r[k]??"").replace(/"/g,'""')+'"').join(";")).join("\n");const a=document.createElement("a"),u=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.href=u;a.download="BRM_wave_forecast_history.csv";a.click();URL.revokeObjectURL(u)}
 function getWatch(){try{return JSON.parse(localStorage.getItem(WATCH_KEY)||"[]")}catch{return []}}
 function renderWatch(){let w=getWatch();$("watchRows").innerHTML=w.map((x,i)=>`<div class="card" style="margin-top:8px"><b>${esc(x.ticker)}</b> — ${esc(x.note||"")} <button class="danger" onclick="removeWatch(${i})">حذف</button></div>`).join("")||'<p class="muted">قائمة المراقبة فارغة.</p>'}
 function removeWatch(i){let w=getWatch();w.splice(i,1);localStorage.setItem(WATCH_KEY,JSON.stringify(w));renderWatch()}
@@ -492,6 +522,5 @@ document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelect
 // سحب الرسم أفقياً باللمس أو الفأرة دون التأثير على تمرير الصفحة عمودياً
 (function enableWaveChartPan(){const el=$("waveChartViewport");if(!el)return;let startX=0,startScroll=0,active=false,moved=false;el.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;active=true;moved=false;startX=e.clientX;startScroll=el.scrollLeft;el.classList.add("dragging");try{el.setPointerCapture(e.pointerId)}catch{}});el.addEventListener("pointermove",e=>{if(!active)return;const dx=e.clientX-startX;if(Math.abs(dx)>4)moved=true;if(moved)el.scrollLeft=startScroll-dx});const stop=e=>{if(!active)return;active=false;el.classList.remove("dragging");try{if(e.pointerId!==undefined)el.releasePointerCapture(e.pointerId)}catch{}};el.addEventListener("pointerup",stop);el.addEventListener("pointercancel",stop);el.addEventListener("lostpointercapture",()=>{active=false;el.classList.remove("dragging")});})();
 $("searchStock").oninput=refresh;$("sortMarket").onchange=refresh;$("analysisTicker").onchange=renderAnalysis;$("candleTicker").onchange=renderCandleConfidence;$("waveTicker").onchange=renderWaveRadar;$("waveSensitivity").onchange=renderWaveRadar;$("waveChartRange").onchange=()=>activeWaveProjection&&!activeWaveProjection.error&&drawWaveCandleChart(activeWaveProjection);$("waveZoomIn").onclick=()=>setWaveChartZoom(waveChartZoom+.25);$("waveZoomOut").onclick=()=>setWaveChartZoom(waveChartZoom-.25);$("waveZoomReset").onclick=()=>setWaveChartZoom(1);$("saveWaveSnapshot").onclick=saveWaveSnapshot;$("exportWaveHistory").onclick=exportWaveHistory;
-$("execTicker").onchange=renderExecution;$("execAmount").oninput=renderExecution;$("execParticipation").onchange=renderExecution;
-loadRecords();refresh();(function initSmartTicker(){const sel=$("smartTicker");if(!sel)return;sel.innerHTML=[...new Set(records.map(r=>r.ticker))].sort().map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("");if(sel.options.length)renderSmartRadar();})();$("smartTicker").onchange=renderSmartRadar;$("smartVolumeMode").onchange=renderSmartRadar;
+loadRecords();refresh();evaluateWaveHistory();renderWaveHistory();(function initSmartTicker(){const sel=$("smartTicker");if(!sel)return;sel.innerHTML=[...new Set(records.map(r=>r.ticker))].sort().map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("");if(sel.options.length)renderSmartRadar();})();$("smartTicker").onchange=renderSmartRadar;$("smartVolumeMode").onchange=renderSmartRadar;
 </script></body></html>
